@@ -1,1102 +1,452 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Clock, 
-  CheckCircle, 
-  XCircle, 
-  FileText, 
-  Award, 
-  User, 
-  Calendar, 
-  ChevronLeft, 
-  ChevronRight, 
-  Send, 
-  RotateCcw, 
-  Printer, 
-  BookOpen, 
-  Check, 
-  HelpCircle,
-  Hash
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online ASAS 1 - Kelas V</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
 
-export default function App() {
-  // State Identitas Siswa
-  const [studentName, setStudentName] = useState('');
-  const [studentAbsen, setStudentAbsen] = useState('');
-  const [examDate, setExamDate] = useState(new Date().toISOString().split('T')[0]);
-  const [isExamStarted, setIsExamStarted] = useState(false);
-  const [isExamFinished, setIsExamFinished] = useState(false);
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-  // Timer (90 Menit = 5400 Detik)
-  const TOTAL_TIME = 90 * 60;
-  const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
 
-  // Navigasi Soal
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-  // Jawaban Siswa
-  const [answersPG, setAnswersPG] = useState({});
-  const [answersUraian, setAnswersUraian] = useState({});
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
 
-  // Data Soal Pilihan Ganda (19 Soal)
-  const questionsPG = [
-    {
-      id: 1,
-      question: "Seorang pengendara motor dapat melihat pengendara lain yang berada di belakangnya melalui spion. Hal ini membuktikan bahwa cahaya bersifat ....",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
-          <svg width="220" height="140" viewBox="0 0 220 140" className="drop-shadow-sm">
-            {/* Gagang Spion */}
-            <path d="M 40,120 L 70,80" stroke="#475569" strokeWidth="8" strokeLinecap="rounded" />
-            {/* Bingkai Spion Ovular */}
-            <ellipse cx="120" cy="65" rx="65" ry="45" fill="#334155" stroke="#1e293b" strokeWidth="4" />
-            {/* Cermin Spion Cembung */}
-            <ellipse cx="118" cy="65" rx="58" ry="38" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="2" />
-            {/* Bayangan Mobil / Motor Belakang di Cermin */}
-            <rect x="85" y="50" width="35" height="20" rx="4" fill="#3b82f6" opacity="0.8" />
-            <circle cx="93" cy="70" r="4" fill="#0f172a" />
-            <circle cx="112" cy="70" r="4" fill="#0f172a" />
-            {/* Sinar Cahaya Pantulan */}
-            <path d="M 40,30 L 110,60 L 160,20" stroke="#eab308" strokeWidth="2.5" strokeDasharray="4,4" />
-            <polygon points="160,20 150,22 155,30" fill="#eab308" />
-            <text x="120" y="125" fontSize="11" fontWeight="bold" fill="#475569" textAnchor="middle">Pantulan Cahaya Spion</text>
-          </svg>
-        </div>
-      ),
-      options: [
-        { key: "a", text: "Dapat dipantulkan" },
-        { key: "b", text: "Menembus benda bening" },
-        { key: "c", text: "Merambat lurus" },
-        { key: "d", text: "Dapat dibiaskan" }
-      ],
-      correctKey: "a"
-    },
-    {
-      id: 2,
-      question: "Berikut ini yang merupakan sifat-sifat cahaya adalah ....",
-      options: [
-        { key: "a", text: "Merambat lurus" },
-        { key: "b", text: "Dapat dipantulkan" },
-        { key: "c", text: "Dapat dibiaskan" },
-        { key: "d", text: "Semua jawaban benar" }
-      ],
-      correctKey: "d"
-    },
-    {
-      id: 3,
-      question: "Perhatikan gambar berikut! Fenomena indah di langit pada gambar merupakan salah satu sifat cahaya, yaitu ....",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-sky-50 rounded-xl border border-sky-200">
-          <svg width="240" height="130" viewBox="0 0 240 130" className="drop-shadow-sm">
-            {/* Awan & Langit */}
-            <path d="M 0,0 L 240,0 L 240,130 L 0,130 Z" fill="#e0f2fe" />
-            {/* Pelangi Lengkung */}
-            <path d="M 20,120 A 100,100 0 0,1 220,120" fill="none" stroke="#ef4444" strokeWidth="6" />
-            <path d="M 26,120 A 94,94 0 0,1 214,120" fill="none" stroke="#f97316" strokeWidth="6" />
-            <path d="M 32,120 A 88,88 0 0,1 208,120" fill="none" stroke="#eab308" strokeWidth="6" />
-            <path d="M 38,120 A 82,82 0 0,1 202,120" fill="none" stroke="#22c55e" strokeWidth="6" />
-            <path d="M 44,120 A 76,76 0 0,1 196,120" fill="none" stroke="#06b6d4" strokeWidth="6" />
-            <path d="M 50,120 A 70,70 0 0,1 190,120" fill="none" stroke="#3b82f6" strokeWidth="6" />
-            <path d="M 56,120 A 64,64 0 0,1 184,120" fill="none" stroke="#a855f7" strokeWidth="6" />
-            {/* Awan Hiasan */}
-            <circle cx="35" cy="115" r="22" fill="#ffffff" />
-            <circle cx="55" cy="110" r="18" fill="#ffffff" />
-            <circle cx="205" cy="115" r="22" fill="#ffffff" />
-            <circle cx="185" cy="110" r="18" fill="#ffffff" />
-          </svg>
-        </div>
-      ),
-      options: [
-        { key: "a", text: "Cahaya dapat merambat lurus" },
-        { key: "b", text: "Cahaya dapat dibelokkan melalui udara" },
-        { key: "c", text: "Cahaya dapat diuraikan menjadi beberapa warna (pelangi)" },
-        { key: "d", text: "Cahaya dapat menembus benda bening melalui atmosfer" }
-      ],
-      correctKey: "c"
-    },
-    {
-      id: 4,
-      question: "Saat pagi hari, Dika melihat ada cahaya matahari yang masuk ke kamarnya melalui kaca jendela. Peristiwa tersebut membuktikan sifat cahaya yang dapat ....",
-      options: [
-        { key: "a", text: "Dipantulkan" },
-        { key: "b", text: "Diuraikan" },
-        { key: "c", text: "Menembus benda bening" },
-        { key: "d", text: "Dibiaskan" }
-      ],
-      correctKey: "c"
-    },
-    {
-      id: 5,
-      question: "Perhatikan tabel benda berikut!\n1. Batu\n2. Air\n3. Plastik transparan\n4. Kertas karton\n5. Gelas bening\nBenda-benda di atas yang dapat ditembus oleh cahaya yaitu ....",
-      options: [
-        { key: "a", text: "1, 2, dan 5" },
-        { key: "b", text: "1, 2, dan 3" },
-        { key: "c", text: "2, 3, dan 5" },
-        { key: "d", text: "2, 4, dan 5" }
-      ],
-      correctKey: "c"
-    },
-    {
-      id: 6,
-      question: "Bagian mata yang bertanda huruf X pada gambar anatomi mata luar di bawah ini adalah ....",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-amber-50/60 rounded-xl border border-amber-200">
-          <svg width="260" height="130" viewBox="0 0 260 130" className="drop-shadow-sm">
-            {/* Kelopak Mata & Alis */}
-            <path d="M 30,65 Q 110,15 190,65 Q 110,115 30,65 Z" fill="#fdf6e3" stroke="#d97706" strokeWidth="2.5" />
-            {/* Sklera Putih */}
-            <path d="M 30,65 Q 110,22 190,65 Q 110,108 30,65 Z" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-            {/* Iris Cokelat */}
-            <circle cx="110" cy="65" r="32" fill="#78350f" />
-            {/* Pupil Hitam */}
-            <circle cx="110" cy="65" r="14" fill="#0f172a" />
-            <circle cx="104" cy="59" r="4" fill="#ffffff" opacity="0.8" />
-            {/* Penanda X ke Sklera Putih */}
-            <line x1="155" y1="65" x2="225" y2="65" stroke="#dc2626" strokeWidth="2.5" />
-            <polygon points="155,65 163,61 163,69" fill="#dc2626" />
-            <text x="235" y="70" fontSize="20" fontWeight="extrabold" fill="#dc2626">X</text>
-          </svg>
-        </div>
-      ),
-      options: [
-        { key: "a", text: "Lensa" },
-        { key: "b", text: "Bulu mata" },
-        { key: "c", text: "Sklera (selaput putih)" },
-        { key: "d", text: "Pupil" }
-      ],
-      correctKey: "c"
-    },
-    {
-      id: 7,
-      question: "Manakah vitamin yang sangat dibutuhkan oleh mata kita agar tetap sehat?",
-      options: [
-        { key: "a", text: "Vitamin A" },
-        { key: "b", text: "Vitamin B" },
-        { key: "c", text: "Vitamin C" },
-        { key: "d", text: "Vitamin D" }
-      ],
-      correctKey: "a"
-    },
-    {
-      id: 8,
-      question: "Perhatikan diagram anatomi telinga berikut! Pasangan antara bagian yang ditunjuk dan fungsinya yang tepat adalah ....",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-orange-50 rounded-xl border border-orange-200">
-          <svg width="280" height="140" viewBox="0 0 280 140" className="drop-shadow-sm">
-            {/* Daun Telinga I */}
-            <path d="M 20,20 C 60,10 65,50 45,70 C 65,90 40,130 15,110 C 10,80 30,60 20,20 Z" fill="#ffedd5" stroke="#ea580c" strokeWidth="2" />
-            <text x="35" y="35" fontSize="14" fontWeight="bold" fill="#c2410c">I</text>
-            {/* Saluran Telinga II */}
-            <path d="M 45,65 L 120,65" stroke="#fdba74" strokeWidth="16" strokeLinecap="round" />
-            <line x1="80" y1="40" x2="80" y2="57" stroke="#ea580c" strokeWidth="2" />
-            <text x="80" y="32" fontSize="14" fontWeight="bold" fill="#c2410c" textAnchor="middle">II</text>
-            {/* Gendang Telinga III */}
-            <ellipse cx="120" cy="65" rx="3" ry="14" fill="#ef4444" stroke="#b91c1c" strokeWidth="1" />
-            <line x1="120" y1="100" x2="120" y2="80" stroke="#ea580c" strokeWidth="2" />
-            <text x="120" y="116" fontSize="14" fontWeight="bold" fill="#c2410c" textAnchor="middle">III</text>
-            {/* Rumah Siput / Koklea IV */}
-            <path d="M 170,65 C 190,40 220,50 210,75 C 200,90 185,70 195,65" fill="#fde047" stroke="#ca8a04" strokeWidth="2" />
-            <line x1="200" y1="120" x2="200" y2="85" stroke="#ea580c" strokeWidth="2" />
-            <text x="200" y="134" fontSize="14" fontWeight="bold" fill="#c2410c" textAnchor="middle">IV</text>
-          </svg>
-        </div>
-      ),
-      options: [
-        { key: "a", text: "Nomor I, berfungsi menangkap suara agar masuk ke lubang telinga" },
-        { key: "b", text: "Nomor II, berfungsi mengatur tekanan udara yang masuk" },
-        { key: "c", text: "Nomor III, berfungsi menangkap suara dari luar" },
-        { key: "d", text: "Nomor IV, berfungsi menyalurkan suara ke selaput gendang telinga" }
-      ],
-      correctKey: "a"
-    },
-    {
-      id: 9,
-      question: "Komponen abiotik (benda tak hidup) dalam suatu ekosistem terdiri dari ....",
-      options: [
-        { key: "a", text: "Tanaman dan hewan" },
-        { key: "b", text: "Air, tanah, dan cahaya matahari" },
-        { key: "c", text: "Jamur dan bakteri" },
-        { key: "d", text: "Elang dan ular" }
-      ],
-      correctKey: "b"
-    },
-    {
-      id: 10,
-      question: "Jika di suatu padang rumput populasi herbivora (hewan pemakan tumbuhan) terlalu banyak, maka yang akan terjadi adalah ....",
-      options: [
-        { key: "a", text: "Produksi rumput akan semakin meningkat" },
-        { key: "b", text: "Pertumbuhan rumput berkurang dan keseimbangan ekosistem terganggu" },
-        { key: "c", text: "Jumlah hewan predator otomatis menurun" },
-        { key: "d", text: "Proses dekomposisi berhenti total" }
-      ],
-      correctKey: "b"
-    },
-    {
-      id: 11,
-      question: "Manfaat adanya jaring-jaring makanan dalam menjaga keseimbangan ekosistem adalah ....",
-      options: [
-        { key: "a", text: "Menghilangkan keberadaan hewan predator" },
-        { key: "b", text: "Mengendalikan populasi makhluk hidup secara alami" },
-        { key: "c", text: "Membuat tanaman rumput tumbuh lebih cepat" },
-        { key: "d", text: "Mengurangi jumlah pengurai (dekomposer)" }
-      ],
-      correctKey: "b"
-    },
-    {
-      id: 12,
-      question: "Salah satu tindakan nyata manusia dalam upaya menjaga keseimbangan ekosistem adalah ....",
-      options: [
-        { key: "a", text: "Memburu hewan predator hingga habis" },
-        { key: "b", text: "Membuang sampah dan limbah sembarangan" },
-        { key: "c", text: "Menanam kembali pohon yang ditebang (reboisasi)" },
-        { key: "d", text: "Mengejar dan membasmi herbivora hingga punah" }
-      ],
-      correctKey: "c"
-    },
-    {
-      id: 13,
-      question: "Perhatikan benda-benda berikut!\n1. Peniti\n2. Kerikil\n3. Paku payung\n4. Biji-bijian\nManakah benda-benda yang dapat ditarik oleh magnet?",
-      options: [
-        { key: "a", text: "1, 2, dan 3" },
-        { key: "b", text: "1 dan 3" },
-        { key: "c", text: "2 dan 4" },
-        { key: "d", text: "Semua benda bisa ditarik" }
-      ],
-      correctKey: "b"
-    },
-    {
-      id: 14,
-      question: "Perhatikan gambar serbuk besi yang menempel pada magnet berikut! Hal ini membuktikan bahwa magnet memiliki ....",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
-          <svg width="240" height="120" viewBox="0 0 240 120" className="drop-shadow-sm">
-            {/* Serbuk besi menumpuk di Ujung U */}
-            <circle cx="50" cy="60" r="28" fill="#64748b" opacity="0.6" />
-            <circle cx="45" cy="55" r="24" fill="#475569" opacity="0.7" />
-            {/* Serbuk besi menumpuk di Ujung S */}
-            <circle cx="190" cy="60" r="28" fill="#64748b" opacity="0.6" />
-            <circle cx="195" cy="55" r="24" fill="#475569" opacity="0.7" />
-            {/* Magnet Batang */}
-            <rect x="50" y="40" width="70" height="40" fill="#ef4444" stroke="#b91c1c" strokeWidth="2" />
-            <text x="85" y="66" fontSize="18" fontWeight="extrabold" fill="#ffffff" textAnchor="middle">U</text>
-            <rect x="120" y="40" width="70" height="40" fill="#3b82f6" stroke="#1d4ed8" strokeWidth="2" />
-            <text x="155" y="66" fontSize="18" fontWeight="extrabold" fill="#ffffff" textAnchor="middle">S</text>
-            <text x="120" y="110" fontSize="11" fontWeight="bold" fill="#64748b" textAnchor="middle">Garis Gaya Magnet & 2 Kutub</text>
-          </svg>
-        </div>
-      ),
-      options: [
-        { key: "a", text: "2 kutub yaitu Utara dan Barat" },
-        { key: "b", text: "2 kutub yaitu Utara dan Selatan" },
-        { key: "c", text: "2 kutub yaitu Timur dan Barat" },
-        { key: "d", text: "2 kutub yaitu Tenggara dan Barat Daya" }
-      ],
-      correctKey: "b"
-    },
-    {
-      id: 15,
-      question: "Energi listrik merupakan energi yang timbul akibat pergerakan partikel yang sangat kecil yang disebut ....",
-      options: [
-        { key: "a", text: "Elektron" },
-        { key: "b", text: "Proton" },
-        { key: "c", text: "Neutron" },
-        { key: "d", text: "Positron" }
-      ],
-      correctKey: "a"
-    },
-    {
-      id: 16,
-      question: "Perhatikan gambar bencana alam pada pesisir pantai berikut! Penyebab utama terjadinya bencana tersebut adalah ....",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-cyan-50 rounded-xl border border-cyan-200">
-          <svg width="250" height="130" viewBox="0 0 250 130" className="drop-shadow-sm">
-            {/* Daratan & Bangunan Runtuh */}
-            <rect x="0" y="80" width="100" height="50" fill="#78350f" />
-            <polygon points="20,80 30,50 45,80" fill="#94a3b8" />
-            <rect x="50" y="60" width="25" height="20" fill="#cbd5e1" stroke="#475569" />
-            {/* Gelombang Tsunami Besar */}
-            <path d="M 250,130 L 250,60 C 200,60 170,20 130,20 C 90,20 70,70 10,75 L 10,130 Z" fill="#0284c7" opacity="0.85" />
-            <path d="M 140,20 C 120,20 100,35 90,55 C 110,40 130,30 150,30 Z" fill="#ffffff" />
-            <text x="125" y="115" fontSize="12" fontWeight="extrabold" fill="#ffffff" textAnchor="middle">TSUNAMI</text>
-          </svg>
-        </div>
-      ),
-      options: [
-        { key: "a", text: "Pembangunan gedung pencakar langit di kota" },
-        { key: "b", text: "Gempa bumi di dasar laut yang menyebabkan tsunami" },
-        { key: "c", text: "Tanah longsor di lereng bukit" },
-        { key: "d", text: "Kebakaran hutan secara liar" }
-      ],
-      correctKey: "b"
-    },
-    {
-      id: 17,
-      question: "Salah satu bentuk kenampakan alam daratan adalah dataran tinggi. Ketinggian dataran tinggi minimal dari permukaan laut adalah ....",
-      options: [
-        { key: "a", text: "200 meter" },
-        { key: "b", text: "500 meter" },
-        { key: "c", text: "700 meter" },
-        { key: "d", text: "1.000 meter" }
-      ],
-      correctKey: "b"
-    },
-    {
-      id: 18,
-      question: "Perhatikan gambar struktur lapisan bumi berikut! Lapisan kerak bumi ditunjukkan oleh huruf ....",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
-          <svg width="250" height="130" viewBox="0 0 250 130" className="drop-shadow-sm">
-            {/* Lapisan-lapisan Bumi */}
-            <circle cx="75" cy="65" r="55" fill="#22c55e" stroke="#15803d" strokeWidth="2" />
-            {/* Potongan Mantel */}
-            <path d="M 75,65 L 130,65 A 55,55 0 0,0 75,10 Z" fill="#f97316" />
-            {/* Inti Luar */}
-            <path d="M 75,65 L 110,65 A 35,35 0 0,0 75,30 Z" fill="#eab308" />
-            {/* Inti Dalam */}
-            <path d="M 75,65 L 93,65 A 18,18 0 0,0 75,47 Z" fill="#fef08a" />
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .timer-box {
+            background: #ef4444;
+            color: white;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .identity-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .identity-form input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .section-header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .question-card {
+            margin-bottom: 25px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-item label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-item label:hover {
+            background-color: #eff6ff;
+            border-color: var(--primary);
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        textarea.essay-input {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .result-box {
+            display: none;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--success);
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .key-explanation {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .badge-correct {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .badge-wrong {
+            color: var(--danger);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ASESMEN SUMATIF AKHIR SEMESTER (ASAS)</h1>
+        <p>IPAS / Matematika - Kelas V (Lima) / C</p>
+        <div class="timer-box" id="timer">Waktu: 90:00</div>
+    </header>
+
+    <div class="container">
+        <!-- Identitas Peserta -->
+        <div class="card identity-form" id="identitySection">
+            <h2 class="section-header">Data Peserta Ujian</h2>
+            <label for="studentName">Nama Lengkap:</label>
+            <input type="text" id="studentName" placeholder="Masukkan nama siswa..." required>
             
-            {/* Garis Penanda p (Kerak Bumi) */}
-            <line x1="125" y1="20" x2="180" y2="20" stroke="#15803d" strokeWidth="2" />
-            <text x="190" y="24" fontSize="16" fontWeight="bold" fill="#15803d">p (Kerak Bumi)</text>
+            <label for="studentAbsen">No. Absen:</label>
+            <input type="text" id="studentAbsen" placeholder="Masukkan nomor absen..." required>
+        </div>
+
+        <!-- Form Soal Ujian -->
+        <form id="examForm">
+            <!-- Bagian A: Pilihan Ganda -->
+            <div class="card">
+                <h2 class="section-header">A. SOAL PILIHAN GANDA</h2>
+                <div id="pgContainer"></div>
+            </div>
+
+            <!-- Bagian B: Uraian -->
+            <div class="card">
+                <h2 class="section-header">B. SOAL URAIAN</h2>
+                <div id="essayContainer"></div>
+            </div>
+
+            <button type="button" class="btn" onclick="submitExam()">Kirim & Selesaikan Ujian</button>
+        </form>
+
+        <!-- Tempat Hasil & Kunci Jawaban -->
+        <div class="result-box" id="resultBox">
+            <h2 style="text-align: center; color: #166534;">Ujian Selesai!</h2>
+            <p style="text-align: center;" id="studentResultInfo"></p>
+            <div class="score-display" id="scoreDisplay">0 / 100</div>
             
-            {/* Garis Penanda q (Mantel Bumi) */}
-            <line x1="110" y1="45" x2="180" y2="50" stroke="#ea580c" strokeWidth="2" />
-            <text x="190" y="54" fontSize="16" fontWeight="bold" fill="#ea580c">q (Mantel)</text>
-
-            {/* Garis Penanda r (Inti Dalam) */}
-            <line x1="82" y1="60" x2="180" y2="80" stroke="#ca8a04" strokeWidth="2" />
-            <text x="190" y="84" fontSize="16" fontWeight="bold" fill="#ca8a04">r (Inti Dalam)</text>
-            
-            {/* Garis Penanda s (Inti Luar) */}
-            <line x1="100" y1="65" x2="180" y2="110" stroke="#d97706" strokeWidth="2" />
-            <text x="190" y="114" fontSize="16" fontWeight="bold" fill="#d97706">s (Inti Luar)</text>
-          </svg>
+            <h3 style="margin-top: 20px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Pembahasan & Kunci Jawaban</h3>
+            <div id="explanationContainer"></div>
         </div>
-      ),
-      options: [
-        { key: "a", text: "p" },
-        { key: "b", text: "q" },
-        { key: "c", text: "r" },
-        { key: "d", text: "s" }
-      ],
-      correctKey: "a"
-    },
-    {
-      id: 19,
-      question: "Berikut ini merupakan aktivitas manusia yang dapat merusak kelestarian permukaan bumi, KECUALI ....",
-      options: [
-        { key: "a", text: "Penambangan pasir secara liar" },
-        { key: "b", text: "Reboisasi (penanaman hutan kembali)" },
-        { key: "c", text: "Penebangan hutan secara sembarangan" },
-        { key: "d", text: "Penggalian batu bara secara berlebihan" }
-      ],
-      correctKey: "b"
-    }
-  ];
-
-  // Data Soal Uraian (5 Soal)
-  const questionsUraian = [
-    {
-      id: 20,
-      title: "Soal Uraian No. 20 (Soal 1)",
-      context: "Bumi yang kita tinggali selama ini telah mengalami banyak perubahan, salah satunya akibat aktivitas manusia.",
-      subQuestions: [
-        {
-          key: "20a",
-          question: "Tuliskan 3 (tiga) kegiatan manusia yang dapat merusak permukaan bumi!",
-          keyAnswer: "1) Penebangan hutan secara liar (deforestasi)\n2) Pembuangan sampah dan limbah sembarangan (pencemaran lingkungan)\n3) Penambangan liar / eksploitasi alam berlebihan tanpa reklamasi."
-        }
-      ]
-    },
-    {
-      id: 21,
-      title: "Soal Uraian No. 21 (Soal 2)",
-      context: "Perhatikan gambar diagram anatomi bagian mata luar berlabel di bawah ini!",
-      hasImage: true,
-      imageSvg: (
-        <div className="flex justify-center items-center my-4 p-4 bg-teal-50 rounded-xl border border-teal-200">
-          <svg width="280" height="160" viewBox="0 0 280 160" className="drop-shadow-sm">
-            {/* Alis Mata F */}
-            <path d="M 60,25 Q 140,10 220,25" stroke="#451a03" strokeWidth="8" strokeLinecap="round" fill="none" />
-            <text x="35" y="30" fontSize="16" fontWeight="bold" fill="#0f766e">F</text>
-            <line x1="50" y1="25" x2="65" y2="25" stroke="#0f766e" strokeWidth="2" />
-
-            {/* Kelopak Mata A */}
-            <path d="M 60,65 Q 140,35 220,65 Q 140,135 60,65 Z" fill="#fde047" stroke="#ca8a04" strokeWidth="2" opacity="0.3" />
-            <text x="245" y="45" fontSize="16" fontWeight="bold" fill="#0f766e">A</text>
-            <line x1="240" y1="45" x2="190" y2="50" stroke="#0f766e" strokeWidth="2" />
-
-            {/* Sklera B */}
-            <path d="M 60,65 Q 140,40 220,65 Q 140,125 60,65 Z" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
-            <text x="245" y="115" fontSize="16" fontWeight="bold" fill="#0f766e">B</text>
-            <line x1="240" y1="110" x2="195" y2="85" stroke="#0f766e" strokeWidth="2" />
-
-            {/* Iris C */}
-            <circle cx="140" cy="65" r="30" fill="#0284c7" />
-            <text x="140" y="150" fontSize="16" fontWeight="bold" fill="#0f766e" textAnchor="middle">C</text>
-            <line x1="140" y1="132" x2="140" y2="92" stroke="#0f766e" strokeWidth="2" />
-
-            {/* Pupil D */}
-            <circle cx="140" cy="65" r="14" fill="#0f172a" />
-            <text x="35" y="115" fontSize="16" fontWeight="bold" fill="#0f766e">D</text>
-            <line x1="50" y1="110" x2="130" y2="68" stroke="#0f766e" strokeWidth="2" />
-
-            {/* Bulu Mata E */}
-            <path d="M 60,65 Q 70,55 75,50 M 90,52 Q 95,40 98,35 M 180,52 Q 185,40 188,35" stroke="#1e293b" strokeWidth="2.5" fill="none" />
-            <text x="35" y="70" fontSize="16" fontWeight="bold" fill="#0f766e">E</text>
-            <line x1="50" y1="68" x2="70" y2="58" stroke="#0f766e" strokeWidth="2" />
-          </svg>
-        </div>
-      ),
-      subQuestions: [
-        {
-          key: "21a",
-          question: "Sebutkan nama-nama bagian mata sesuai huruf pada gambar:\nA = ...\nB = ...\nC = ...\nD = ...\nE = ...\nF = ...",
-          keyAnswer: "A = Kelopak mata\nB = Sklera (selaput putih mata)\nC = Iris (selaput pelangi)\nD = Pupil (anak mata)\nE = Bulu mata\nF = Alis mata"
-        }
-      ]
-    },
-    {
-      id: 22,
-      title: "Soal Uraian No. 22 (Soal 3)",
-      context: "Dalam kehidupan sehari-hari, manusia sangat terbantu dengan adanya perkembangan teknologi.",
-      subQuestions: [
-        {
-          key: "22a",
-          question: "a. Siapakah penemu teknologi pertama kali?",
-          keyAnswer: "Teknologi pertama kali diciptakan oleh manusia purba pada zaman batu/prasejarah (berupa alat batu, tulang, dan pembuatan api)."
-        },
-        {
-          key: "22b",
-          question: "b. Apa yang akan terjadi jika tidak ada teknologi dalam kehidupan sehari-hari?",
-          keyAnswer: "Pekerjaan manusia akan terasa sangat berat dan lambat, komunikasi jarak jauh terhambat, transportasi terbatas, serta akses informasi/kesehatan menjadi minim."
-        },
-        {
-          key: "22c",
-          question: "c. Sebutkan contoh pemanfaatan teknologi dalam kehidupan sehari-hari!",
-          keyAnswer: "Smartphone untuk komunikasi, komputer/laptop untuk belajar, mesin cuci untuk mencuci pakaian, dan kendaraan bermotor untuk transportasi."
-        }
-      ]
-    },
-    {
-      id: 23,
-      title: "Soal Uraian No. 23 (Soal 4)",
-      context: "Dalam perkembangan teknologi, magnet digunakan pada banyak peralatan elektronik dan kehidupan manusia.",
-      subQuestions: [
-        {
-          key: "23a",
-          question: "a. Sebutkan 3 (tiga) alat elektronik yang memanfaatkan magnet!",
-          keyAnswer: "Pengeras suara (speaker), pintu kulkas (perekat magnet), kipas angin, blender, dan dinamo/motor listrik."
-        },
-        {
-          key: "23b",
-          question: "b. Sebutkan jenis-jenis magnet yang kalian ketahui berdasarkan bentuknya!",
-          keyAnswer: "Magnet batang, magnet silinder, magnet jarum, magnet ladam (tapal kuda), dan magnet lingkaran/cincin."
-        },
-        {
-          key: "23c",
-          question: "c. Bagaimanakah bila bagian magnet kutub U (Utara) bertemu dengan kutub U (Utara)?",
-          keyAnswer: "Kedua magnet akan tolak-menolak karena memiliki kutub yang senama/sejenis."
-        }
-      ]
-    },
-    {
-      id: 24,
-      title: "Soal Uraian No. 24 (Soal 5)",
-      context: "Komponen biotik saling berinteraksi membentuk jaring-jaring makanan dan ekosistem.",
-      subQuestions: [
-        {
-          key: "24a",
-          question: "Buatlah atau tuliskan gambaran rantai makanan / ekosistem biotik sederhana di lingkungan sekitar!",
-          keyAnswer: "Contoh Ekosistem Sawah:\nProdusen: Padi / Rumput\nKonsumen I (Herbivora): Belalang / Tikus\nKonsumen II (Karnivora): Katak / Burung\nKonsumen III (Puncak): Ular / Elang\nPengurai: Jamur & Bakteri pengurai"
-        }
-      ]
-    }
-  ];
-
-  // Total Soal = 19 PG + 5 Uraian = 24 Soal
-  const totalQuestions = questionsPG.length + questionsUraian.length;
-
-  // Timer Effect
-  useEffect(() => {
-    let timer;
-    if (isExamStarted && !isExamFinished && timeLeft > 0) {
-      timer = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            finishExam();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(timer);
-  }, [isExamStarted, isExamFinished, timeLeft]);
-
-  // Format MM:SS
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  // Mulai Ujian
-  const handleStartExam = (e) => {
-    e.preventDefault();
-    if (!studentName.trim() || !studentAbsen.trim()) {
-      alert("Harap isi Nama Siswa dan Nomor Absen terlebih dahulu!");
-      return;
-    }
-    setIsExamStarted(true);
-  };
-
-  // Pilih Jawaban PG
-  const handleSelectPG = (questionId, optionKey) => {
-    setAnswersPG({
-      ...answersPG,
-      [questionId]: optionKey
-    });
-  };
-
-  // Input Uraian
-  const handleInputUraian = (subKey, value) => {
-    setAnswersUraian({
-      ...answersUraian,
-      [subKey]: value
-    });
-  };
-
-  // Selesai Ujian
-  const finishExam = () => {
-    setIsExamFinished(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Hitung Nilai PG (Skala 100)
-  const calculatePGScore = () => {
-    let correctCount = 0;
-    questionsPG.forEach(q => {
-      if (answersPG[q.id] === q.correctKey) {
-        correctCount++;
-      }
-    });
-    const score = (correctCount / questionsPG.length) * 100;
-    return {
-      correctCount,
-      totalCount: questionsPG.length,
-      score: score.toFixed(1)
-    };
-  };
-
-  // Cek Status Terjawab
-  const isQuestionAnswered = (index) => {
-    if (index < questionsPG.length) {
-      return !!answersPG[questionsPG[index].id];
-    } else {
-      const urIndex = index - questionsPG.length;
-      const ur = questionsUraian[urIndex];
-      return ur.subQuestions.some(sub => !!answersUraian[sub.key] && answersUraian[sub.key].trim() !== '');
-    }
-  };
-
-  // Reset Ujian
-  const handleReset = () => {
-    if (window.confirm("Apakah Anda yakin ingin mengulang ujian dari awal?")) {
-      setIsExamStarted(false);
-      setIsExamFinished(false);
-      setTimeLeft(TOTAL_TIME);
-      setCurrentQuestionIndex(0);
-      setAnswersPG({});
-      setAnswersUraian({});
-    }
-  };
-
-  const scoreResult = isExamFinished ? calculatePGScore() : null;
-
-  return (
-    <div className="min-h-screen bg-slate-100 font-sans text-slate-800">
-      {/* HEADER UTAMA */}
-      <header className="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white shadow-lg sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center font-black text-xl text-yellow-300 border border-white/30">
-              SD
-            </div>
-            <div>
-              <h1 className="font-extrabold text-lg md:text-xl tracking-wide uppercase leading-tight">
-                SD N CIHERANG
-              </h1>
-              <p className="text-xs md:text-sm text-emerald-100 font-medium">
-                ASESMEN SUMATIF AKHIR SEMESTER (ASAS) • T.P. 2026/2027
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-3 bg-white/10 px-4 py-2 rounded-xl backdrop-blur-sm border border-white/20">
-            <BookOpen className="w-5 h-5 text-yellow-300" />
-            <div className="text-right">
-              <div className="text-xs text-emerald-100">Mata Pelajaran</div>
-              <div className="font-bold text-sm md:text-base">IPAS - Kelas V / C (Semester 1)</div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* CONTAINER CONTENT */}
-      <main className="max-w-6xl mx-auto px-4 py-6">
-        {/* SCENARIO 1: FORM INPUT SISWA */}
-        {!isExamStarted && (
-          <div className="max-w-xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
-            <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-white text-center">
-              <Award className="w-16 h-16 mx-auto mb-2 text-yellow-300 animate-bounce" />
-              <h2 className="text-2xl font-bold">Ujian CBT IPAS Kelas V</h2>
-              <p className="text-emerald-100 text-sm mt-1">
-                Silakan isi identitas diri sebelum memulai Asesmen Sumatif.
-              </p>
-            </div>
-
-            <form onSubmit={handleStartExam} className="p-6 space-y-5">
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                  <User className="w-4 h-4 text-emerald-600" /> Nama Lengkap Siswa
-                </label>
-                <input 
-                  type="text" 
-                  required
-                  placeholder="Masukkan nama lengkap siswa..." 
-                  value={studentName} 
-                  onChange={(e) => setStudentName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition text-base"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                    <Hash className="w-4 h-4 text-emerald-600" /> No. Absen
-                  </label>
-                  <input 
-                    type="number" 
-                    required
-                    placeholder="Contoh: 12" 
-                    value={studentAbsen} 
-                    onChange={(e) => setStudentAbsen(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition text-base"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-emerald-600" /> Tanggal Ujian
-                  </label>
-                  <input 
-                    type="date" 
-                    required
-                    value={examDate} 
-                    onChange={(e) => setExamDate(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition text-base"
-                  />
-                </div>
-              </div>
-
-              <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 space-y-2">
-                <h4 className="font-semibold text-emerald-900 text-sm flex items-center gap-2">
-                  <HelpCircle className="w-4 h-4 text-emerald-600" /> Petunjuk Ujian:
-                </h4>
-                <ul className="text-xs text-emerald-800 space-y-1.5 list-disc list-inside">
-                  <li>Jumlah soal: 19 Pilihan Ganda & 5 Soal Uraian.</li>
-                  <li>Waktu pengerjaan: <strong>90 Menit</strong>.</li>
-                  <li>Pilihlah salah satu jawaban paling tepat pada soal PG.</li>
-                  <li>Jawablah pertanyaan uraian beserta keterangannya pada kolom yang tersedia.</li>
-                </ul>
-              </div>
-
-              <button 
-                type="submit" 
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 text-lg"
-              >
-                Mulai Ujian Sekarang
-              </button>
-            </form>
-          </div>
-        )}
-
-        {/* SCENARIO 2: SESI UJIAN BERLANGSUNG */}
-        {isExamStarted && !isExamFinished && (
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* PANEL SOAL (3 KOLOM) */}
-            <div className="lg:col-span-3 space-y-4">
-              {/* SOAL PILIHAN GANDA */}
-              {currentQuestionIndex < questionsPG.length && (
-                <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
-                  <div className="flex items-center justify-between border-b pb-3 mb-4">
-                    <span className="bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-1 rounded-full">
-                      Pilihan Ganda • Soal No. {questionsPG[currentQuestionIndex].id}
-                    </span>
-                    <span className="text-xs text-slate-500">Bobot: 5.26 Poin</span>
-                  </div>
-
-                  <p className="text-base md:text-lg font-medium text-slate-800 mb-3 leading-relaxed whitespace-pre-line">
-                    {questionsPG[currentQuestionIndex].question}
-                  </p>
-
-                  {/* Visual Gambar Diagram jika Ada */}
-                  {questionsPG[currentQuestionIndex].hasImage && 
-                    questionsPG[currentQuestionIndex].imageSvg
-                  }
-
-                  {/* Pilihan Jawaban */}
-                  <div className="space-y-3 mt-4">
-                    {questionsPG[currentQuestionIndex].options.map((option) => {
-                      const isSelected = answersPG[questionsPG[currentQuestionIndex].id] === option.key;
-                      return (
-                        <button
-                          key={option.key}
-                          onClick={() => handleSelectPG(questionsPG[currentQuestionIndex].id, option.key)}
-                          className={`w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-4 ${
-                            isSelected 
-                              ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold shadow-sm' 
-                              : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700'
-                          }`}
-                        >
-                          <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
-                            isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
-                          }`}>
-                            {option.key.toUpperCase()}
-                          </span>
-                          <span className="text-base flex-1">{option.text}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* SOAL URAIAN */}
-              {currentQuestionIndex >= questionsPG.length && (
-                <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
-                  {(() => {
-                    const uraianIndex = currentQuestionIndex - questionsPG.length;
-                    const qUraian = questionsUraian[uraianIndex];
-                    return (
-                      <div>
-                        <div className="flex items-center justify-between border-b pb-3 mb-4">
-                          <span className="bg-purple-100 text-purple-800 text-sm font-bold px-3 py-1 rounded-full">
-                            Bagian B • {qUraian.title}
-                          </span>
-                          <span className="text-xs text-slate-500">Soal Uraian</span>
-                        </div>
-
-                        <p className="text-base font-semibold text-slate-800 mb-3">
-                          {qUraian.context}
-                        </p>
-
-                        {/* Jika ada gambar visual */}
-                        {qUraian.hasImage && qUraian.imageSvg}
-
-                        <div className="space-y-6 mt-4">
-                          {qUraian.subQuestions.map((sub) => (
-                            <div key={sub.key} className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                              <label className="block text-sm font-semibold text-slate-800 mb-2 whitespace-pre-line">
-                                {sub.question}
-                              </label>
-                              <textarea
-                                rows={4}
-                                value={answersUraian[sub.key] || ''}
-                                onChange={(e) => handleInputUraian(sub.key, e.target.value)}
-                                placeholder="Ketikkan jawaban Anda di sini secara jelas..."
-                                className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
-
-              {/* TOMBOL NAVIGASI PREV & NEXT */}
-              <div className="flex items-center justify-between pt-2">
-                <button
-                  disabled={currentQuestionIndex === 0}
-                  onClick={() => setCurrentQuestionIndex(prev => prev - 1)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-slate-700 shadow-sm"
-                >
-                  <ChevronLeft className="w-5 h-5" /> Sebelumnya
-                </button>
-
-                {currentQuestionIndex < totalQuestions - 1 ? (
-                  <button
-                    onClick={() => setCurrentQuestionIndex(prev => prev + 1)}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm transition"
-                  >
-                    Berikutnya <ChevronRight className="w-5 h-5" />
-                  </button>
-                ) : (
-                  <button
-                    onClick={finishExam}
-                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold shadow-md transition"
-                  >
-                    <Send className="w-5 h-5" /> Selesaikan Ujian
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* SIDEBAR TIMER & KISI SOAL (1 KOLOM) */}
-            <div className="space-y-4">
-              {/* TIMER CARD */}
-              <div className="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
-                <div className="flex items-center justify-between mb-3 border-b pb-3">
-                  <div className="text-xs text-slate-500 font-medium">Sisa Waktu Ujian</div>
-                  <div className="flex items-center gap-1.5 text-red-600 font-mono font-bold text-lg bg-red-50 px-3 py-1 rounded-lg border border-red-100">
-                    <Clock className="w-4 h-4 animate-pulse" />
-                    {formatTime(timeLeft)}
-                  </div>
-                </div>
-
-                <div className="text-sm">
-                  <div className="font-semibold text-slate-800">{studentName}</div>
-                  <div className="text-xs text-slate-500">No. Absen: {studentAbsen} • Kelas V/C</div>
-                </div>
-              </div>
-
-              {/* KOTAK KISI NOMOR SOAL */}
-              <div className="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
-                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-                  Navigasi Soal (1-24)
-                </h3>
-                <div className="grid grid-cols-5 gap-2">
-                  {Array.from({ length: totalQuestions }).map((_, idx) => {
-                    const isAnswered = isQuestionAnswered(idx);
-                    const isCurrent = idx === currentQuestionIndex;
-                    const isUraian = idx >= questionsPG.length;
-
-                    return (
-                      <button
-                        key={idx}
-                        onClick={() => setCurrentQuestionIndex(idx)}
-                        className={`h-10 rounded-lg text-sm font-bold flex items-center justify-center transition border ${
-                          isCurrent
-                            ? 'ring-2 ring-emerald-600 ring-offset-1 border-emerald-600 bg-emerald-600 text-white'
-                            : isAnswered
-                            ? isUraian ? 'bg-purple-600 text-white border-purple-600' : 'bg-green-600 text-white border-green-600'
-                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
-                        }`}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* LEGENDA STATUS */}
-                <div className="mt-4 pt-3 border-t text-xs space-y-1.5 text-slate-600">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-green-600 rounded-sm"></span> PG Terjawab
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-purple-600 rounded-sm"></span> Uraian Terjawab
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-slate-200 border border-slate-400 rounded-sm"></span> Belum Diisi
-                  </div>
-                </div>
-
-                <button
-                  onClick={finishExam}
-                  className="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2"
-                >
-                  <CheckCircle className="w-4 h-4" /> Kirim Jawaban
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* SCENARIO 3: HASIL & EVALUASI SELESAI */}
-        {isExamFinished && (
-          <div className="space-y-6">
-            {/* HASIL AKHIR RINGKASAN */}
-            <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200 p-6 md:p-8">
-              <div className="text-center border-b pb-6 mb-6">
-                <div className="inline-flex items-center justify-center w-20 h-20 bg-emerald-100 rounded-full mb-3 text-emerald-600">
-                  <Award className="w-10 h-10" />
-                </div>
-                <h2 className="text-2xl font-black text-slate-800">UJIAN ASAS SELESAI!</h2>
-                <p className="text-slate-500 text-sm mt-1">
-                  Hasil Asesmen Sumatif Akhir Semester I IPAS - SD N Ciherang
-                </p>
-
-                <div className="mt-4 flex justify-center gap-4 text-left">
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl px-5 py-2">
-                    <span className="text-xs text-slate-500 block">Nama Peserta</span>
-                    <span className="text-base font-bold text-slate-800">{studentName}</span>
-                  </div>
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl px-5 py-2">
-                    <span className="text-xs text-slate-500 block">No. Absen / Kelas</span>
-                    <span className="text-base font-bold text-slate-800">{studentAbsen} / V (Lima) C</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* STATISTIK NILAI PG */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center">
-                  <span className="text-xs font-bold text-emerald-600 uppercase tracking-wide">
-                    Nilai Pilihan Ganda
-                  </span>
-                  <div className="text-4xl font-black text-emerald-700 my-1">
-                    {scoreResult.score} <span className="text-lg text-emerald-500 font-normal">/ 100</span>
-                  </div>
-                  <p className="text-xs text-emerald-600">Terhitung dari {scoreResult.correctCount} Soal Benar</p>
-                </div>
-
-                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-center">
-                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wide">
-                    Jawaban PG Benar
-                  </span>
-                  <div className="text-4xl font-black text-blue-700 my-1">
-                    {scoreResult.correctCount}
-                  </div>
-                  <p className="text-xs text-blue-600">dari 19 Soal Pilihan Ganda</p>
-                </div>
-
-                <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 text-center">
-                  <span className="text-xs font-bold text-rose-600 uppercase tracking-wide">
-                    Jawaban PG Salah
-                  </span>
-                  <div className="text-4xl font-black text-rose-700 my-1">
-                    {questionsPG.length - scoreResult.correctCount}
-                  </div>
-                  <p className="text-xs text-rose-600">dari 19 Soal Pilihan Ganda</p>
-                </div>
-              </div>
-
-              {/* TOMBOL CETAK & RESTART */}
-              <div className="flex flex-wrap items-center justify-center gap-4 border-t pt-6">
-                <button
-                  onClick={() => window.print()}
-                  className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-xl shadow transition"
-                >
-                  <Printer className="w-5 h-5" /> Cetak Hasil / Save PDF
-                </button>
-                <button
-                  onClick={handleReset}
-                  className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition"
-                >
-                  <RotateCcw className="w-5 h-5" /> Ulang Ujian
-                </button>
-              </div>
-            </div>
-
-            {/* EVALUASI JAWABAN PG */}
-            <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
-              <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 border-b pb-3">
-                <CheckCircle className="w-5 h-5 text-emerald-600" /> Pembahasan Pilihan Ganda
-              </h3>
-
-              <div className="space-y-4">
-                {questionsPG.map((q, idx) => {
-                  const studentAns = answersPG[q.id];
-                  const isCorrect = studentAns === q.correctKey;
-
-                  return (
-                    <div 
-                      key={q.id} 
-                      className={`p-4 rounded-xl border ${
-                        isCorrect ? 'border-green-200 bg-green-50/50' : 'border-rose-200 bg-rose-50/50'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="font-bold text-slate-700 text-sm mb-1">
-                          Soal No. {idx + 1}
-                        </div>
-                        {isCorrect ? (
-                          <span className="flex items-center gap-1 text-xs font-bold text-green-700 bg-green-100 px-2.5 py-1 rounded-md">
-                            <Check className="w-3.5 h-3.5" /> Benar
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-md">
-                            <XCircle className="w-3.5 h-3.5" /> Salah
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="text-sm font-medium text-slate-800 my-2 whitespace-pre-line">{q.question}</p>
-
-                      <div className="text-xs space-y-1 mt-2 bg-white/80 p-3 rounded-lg border border-slate-200">
-                        <div className="text-slate-600">
-                          <strong>Jawaban Anda:</strong> {studentAns ? `${studentAns.toUpperCase()}. ${q.options.find(o => o.key === studentAns)?.text}` : 'Tidak dijawab'}
-                        </div>
-                        <div className="text-emerald-700 font-semibold">
-                          <strong>Kunci Jawaban:</strong> {q.correctKey.toUpperCase()}. {q.options.find(o => o.key === q.correctKey)?.text}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* EVALUASI SOAL URAIAN */}
-            <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
-              <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 border-b pb-3">
-                <FileText className="w-5 h-5 text-purple-600" /> Review Soal Uraian & Kunci Jawaban Guru
-              </h3>
-
-              <div className="space-y-6">
-                {questionsUraian.map((q) => (
-                  <div key={q.id} className="border border-slate-200 rounded-xl p-4 bg-slate-50">
-                    <h4 className="font-bold text-slate-800 text-base mb-1">{q.title}</h4>
-                    <p className="text-sm text-slate-600 mb-3">{q.context}</p>
-
-                    {q.hasImage && q.imageSvg}
-
-                    <div className="space-y-4 mt-3">
-                      {q.subQuestions.map((sub) => (
-                        <div key={sub.key} className="bg-white p-3.5 rounded-lg border border-slate-200">
-                          <div className="text-xs font-bold text-purple-900 mb-1 whitespace-pre-line">{sub.question}</div>
-                          
-                          <div className="text-xs text-slate-700 mb-2 p-2 bg-slate-100 rounded border border-slate-200">
-                            <strong className="text-slate-900 block">Jawaban Siswa:</strong>
-                            {answersUraian[sub.key] ? (
-                              <span className="whitespace-pre-wrap">{answersUraian[sub.key]}</span>
-                            ) : (
-                              <span className="text-rose-500 italic">(Belum Diisi)</span>
-                            )}
-                          </div>
-
-                          <div className="text-xs text-emerald-800 p-2 bg-emerald-50 rounded border border-emerald-200">
-                            <strong>Kunci Jawaban Pedoman Guru:</strong>
-                            <p className="whitespace-pre-line mt-1">{sub.keyAnswer}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-      </main>
-
-      {/* FOOTER */}
-      <footer className="mt-12 bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <div className="max-w-6xl mx-auto px-4">
-          <p>© 2026 SD N Ciherang • Aplikasi CBT Ujian Online IPAS Kelas V / C</p>
-        </div>
-      </footer>
     </div>
-  );
-}
+
+    <script>
+        // Data Soal dari Dokumen ASAS
+        const pgQuestions = [
+            {
+                id: 1,
+                question: "1. Seorang pengendara motor dapat melihat pengendara lain yang berada di belakangnya melalui spion. Hal ini membuktikan bahwa cahaya bersifat ...",
+                options: ["A. Dapat dipantulkan", "B. Menembus benda bening", "C. Merambat lurus", "D. Dapat dibiaskan"],
+                answer: 0,
+                explain: "A. Dapat dipantulkan (Cahaya dari benda di belakang memantul pada cermin spion menuju mata pengendara)."
+            },
+            {
+                id: 2,
+                question: "2. Berikut sifat-sifat cahaya, yaitu ...",
+                options: ["A. Merambat lurus", "B. Dipantulkan", "C. Dibiaskan", "D. Semua jawaban benar"],
+                answer: 3,
+                explain: "D. Semua jawaban benar."
+            },
+            {
+                id: 3,
+                question: "3. Perhatikan fenomena pelangi. Fenomena tersebut merupakan satu di antara sifat cahaya yaitu ....",
+                options: ["A. Cahaya dapat merambat lurus", "B. Cahaya dapat dibelokkan melalui udara", "C. Cahaya dapat diuraikan beberapa warna sehingga terjadi pelangi", "D. Cahaya dapat menembus benda bening melalui atmosfer"],
+                answer: 2,
+                explain: "C. Cahaya dapat diuraikan beberapa warna sehingga terjadi pelangi (Dispersi cahaya)."
+            },
+            {
+                id: 4,
+                question: "4. Saat pagi hari, Dika melihat ada cahaya yang masuk ke kamarnya melalui kaca jendela. Peristiwa tersebut membuktikan sifat cahaya yang dapat ....",
+                options: ["A. Dipantulkan", "B. Diuraikan", "C. Menembus benda bening", "D. Dibiaskan"],
+                answer: 2,
+                explain: "C. Menembus benda bening."
+            },
+            {
+                id: 5,
+                question: "5. Perhatikan benda: (1) Batu, (2) Air, (3) Plastik transparan, (4) Kertas karton, (5) Gelas bening. Benda yang dapat ditembus cahaya adalah ...",
+                options: ["A. 1, 2, dan 5", "B. 1, 2, dan 3", "C. 2, 3, dan 5", "D. 2, 4, dan 5"],
+                answer: 2,
+                explain: "C. 2, 3, dan 5 (Air, plastik transparan, dan gelas bening adalah benda bening)."
+            },
+            {
+                id: 6,
+                question: "6. Bagian mata yang bertanda X (bagian putih mata) adalah ...",
+                options: ["A. Lensa", "B. Bulu mata", "C. Sklera", "D. Pupil"],
+                answer: 2,
+                explain: "C. Sklera (Tanda panah X menunjuk ke bagian putih mata)."
+            },
+            {
+                id: 7,
+                question: "7. Manakah vitamin yang dibutuhkan oleh mata kita agar sehat...",
+                options: ["A. Vitamin A", "B. Vitamin B", "C. Vitamin C", "D. Vitamin D"],
+                answer: 0,
+                explain: "A. Vitamin A."
+            },
+            {
+                id: 8,
+                question: "8. Pasangan antara bagian telinga dan fungsinya yang tepat adalah ...",
+                options: [
+                    "A. Nomor I, berfungsi menangkap suara agar masuk ke lubang telinga",
+                    "B. Nomor II, berfungsi mengatur tekanan udara yang masuk",
+                    "C. Nomor III, berfungsi menangkap suara dari lubang telinga",
+                    "D. Nomor IV, berfungsi menyalurkan suara ke selaput gendang telinga"
+                ],
+                answer: 0,
+                explain: "A. Nomor I, berfungsi menangkap suara agar masuk ke lubang telinga (Nomor I adalah daun telinga)."
+            },
+            {
+                id: 9,
+                question: "9. Komponen abiotik dalam ekosistem terdiri dari ...",
+                options: ["A. Tanaman dan hewan", "B. Air, tanah, cahaya matahari", "C. Jamur dan bakteri", "D. Elang dan ular"],
+                answer: 1,
+                explain: "B. Air, tanah, cahaya matahari (Komponen abiotik adalah benda tak hidup)."
+            },
+            {
+                id: 10,
+                question: "10. Jika terlalu banyak herbivora, maka ...",
+                options: ["A. Produksi rumput akan meningkat", "B. Pertumbuhan rumput berkurang dan keseimbangan terganggu", "C. Predator jumlahnya menurun", "D. Proses dekomposisi berhenti"],
+                answer: 1,
+                explain: "B. Pertumbuhan rumput berkurang dan keseimbangan terganggu."
+            },
+            {
+                id: 11,
+                question: "11. Manfaat jaring-jaring makanan dalam menjaga keseimbangan ekosistem adalah ...",
+                options: ["A. Menghilangkan predator", "B. Mengendalikan populasi secara alami", "C. Membuat rumput tumbuh lebih cepat", "D. Mengurangi jumlah dekomposer"],
+                answer: 1,
+                explain: "B. Mengendalikan populasi secara alami."
+            },
+            {
+                id: 12,
+                question: "12. Salah satu cara manusia menjaga keseimbangan ekosistem adalah ...",
+                options: ["A. Memburu predator hingga habis", "B. Membuang sampah sembarangan", "C. Menanam kembali tanaman yang ditebang", "D. Mengejar herbivora hingga punah"],
+                answer: 2,
+                explain: "C. Menanam kembali tanaman yang ditebang (Reboisasi)."
+            },
+            {
+                id: 13,
+                question: "13. Perhatikan benda: (1) Peniti, (2) Kerikil, (3) Paku payung, (4) Biji-bijian. Benda yang dapat ditarik magnet adalah ...",
+                options: ["A. 1, 2 dan 3", "B. 1 dan 3", "C. 2 dan 4", "D. Semua bisa"],
+                answer: 1,
+                explain: "B. 1 dan 3 (Peniti dan paku payung terbuat dari logam magnetis)."
+            },
+            {
+                id: 14,
+                question: "14. Magnet memiliki 2 kutub yaitu ...",
+                options: ["A. Utara – Barat", "B. Utara – Selatan", "C. Timur – Barat", "D. Tenggara – Barat Daya"],
+                answer: 1,
+                explain: "B. Utara – Selatan."
+            },
+            {
+                id: 15,
+                question: "15. Energi listrik merupakan energi yang berasal dari pergerakan benda yang sangat kecil yang disebut ...",
+                options: ["A. Elektron", "B. Proton", "C. Neutron", "D. Positron"],
+                answer: 0,
+                explain: "A. Elektron."
+            },
+            {
+                id: 16,
+                question: "16. Bencana gelombang air laut besar yang menerjang daratan disebabkan oleh ...",
+                options: ["A. Pembangunan gedung pencakar langit", "B. Gempa bumi yang menyebabkan tsunami", "C. Tanah longsor di bukit", "D. Kebakaran hutan"],
+                answer: 1,
+                explain: "B. Gempa bumi yang menyebabkan tsunami."
+            },
+            {
+                id: 17,
+                question: "17. Ketinggian dataran tinggi paling rendah dari permukaan laut secara umum adalah ...",
+                options: ["A. 200 meter", "B. 500 meter", "C. 700 meter", "D. 1.000 meter"],
+                answer: 1,
+                explain: "B. 500 meter."
+            },
+            {
+                id: 18,
+                question: "18. Pada struktur bumi (p: Kerak, q: Mantel, r: Inti Dalam, s: Inti Luar), lapisan kerak bumi ditunjukkan oleh huruf ...",
+                options: ["A. p", "B. q", "C. r", "D. s"],
+                answer: 0,
+                explain: "A. p (p = kerak bumi, q = mantel bumi, r = inti dalam, s = inti luar)."
+            },
+            {
+                id: 19,
+                question: "19. Di bawah ini adalah aktivitas manusia yang dapat merusak permukaan bumi, KECUALI ...",
+                options: ["A. Penambangan pasir", "B. Reboisasi", "C. Penebangan hutan", "D. Penggalian batu bara"],
+                answer: 1,
+                explain: "B. Reboisasi (Reboisasi justru melestarikan alam/menghijaukan kembali hutan)."
+            }
+        ];
+
+        const essayQuestions = [
+            {
+                id: 1,
+                question: "1. Tuliskan tiga kegiatan manusia yang dapat merusak bumi!",
+                key: "Penebangan hutan secara liar (deforestasi), Membuang sampah dan limbah sembarangan, Penambangan liar / eksploitasi SDA secara berlebihan."
+            },
+            {
+                id: 2,
+                question: "2. Sebutkan nama-nama bagian mata luar (A sampai F)!",
+                key: "A = Kelopak mata, B = Sklera, C = Iris, D = Pupil, E = Bulu mata, F = Alis mata."
+            },
+            {
+                id: 3,
+                question: "3. (a) Siapakah penemu teknologi pertama kali? (b) Apa yang terjadi jika tidak ada teknologi? (c) Sebutkan contoh pemanfaatan teknologi!",
+                key: "(a) Manusia purba zaman prasejarah. (b) Pekerjaan manusia terasa sangat berat, lambat, dan komunikasi terhambat. (c) Smartphone untuk komunikasi, laptop untuk belajar, mesin cuci."
+            },
+            {
+                id: 4,
+                question: "4. (a) Sebutkan 3 alat elektronik yang memanfaatkan magnet! (b) Sebutkan jenis magnet berdasarkan bentuknya! (c) Apa yang terjadi jika kutub U bertemu U?",
+                key: "(a) Speaker, Kulkas, Kipas Angin. (b) Magnet Batang, Silinder, Jarum, Ladam, Cincin. (c) Akan tolak-menolak."
+            },
+            {
+                id: 5,
+                question: "5. Buatlah gambaran rantai makanan / ekosistem Biotik sederhana!",
+                key: "Padi (Produsen) -> Tikus (Konsumen I) -> Ular (Konsumen II) -> Elang (Konsumen III) -> Pengurai (Jamur/Bakteri)."
+            }
+        ];
+
+        // Load Soal ke DOM
+        function renderQuestions() {
+            const pgContainer = document.getElementById('pgContainer');
+            pgQuestions.forEach((q, index) => {
+                let optionsHtml = '';
+                q.options.forEach((opt, optIdx) => {
+                    optionsHtml += `
+                        <li class="option-item">
+                            <label>
+                                <input type="radio" name="pg_${index}" value="${optIdx}">
+                                ${opt}
+                            </label>
+                        </li>
+                    `;
+                });
+
+                pgContainer.innerHTML += `
+                    <div class="question-card">
+                        <div class="question-title">${q.question}</div>
+                        <ul class="options-list">${optionsHtml}</ul>
+                    </div>
+                `;
+            });
+
+            const essayContainer = document.getElementById('essayContainer');
+            essayQuestions.forEach((eq, index) => {
+                essayContainer.innerHTML += `
+                    <div class="question-card">
+                        <div class="question-title">${eq.question}</div>
+                        <textarea
