@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ujian Online ASAS 1 - Kelas V</title>
+    <title>Ujian Online - ASAS IPAS Kelas V</title>
     <style>
         :root {
             --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg: #f8fafc;
-            --card: #ffffff;
+            --primary-dark: #1d4ed8;
+            --secondary: #f8fafc;
             --text: #1e293b;
-            --border: #e2e8f0;
+            --border: #cbd5e1;
             --success: #16a34a;
             --danger: #dc2626;
+            --warning: #d97706;
         }
 
         * {
@@ -24,429 +24,907 @@
         }
 
         body {
-            background-color: var(--bg);
+            background-color: #f1f5f9;
             color: var(--text);
             line-height: 1.6;
-            padding-bottom: 60px;
-        }
-
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 1.5rem;
-            text-align: center;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        header h1 {
-            font-size: 1.4rem;
-            margin-bottom: 5px;
-        }
-
-        header p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        .timer-box {
-            background: #ef4444;
-            color: white;
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-weight: bold;
-            margin-top: 8px;
-            font-size: 0.9rem;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 900px;
             margin: 20px auto;
             padding: 0 15px;
         }
 
         .card {
-            background: var(--card);
+            background: #ffffff;
             border-radius: 12px;
-            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 25px;
             margin-bottom: 20px;
-            border: 1px solid var(--border);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
-        .identity-form label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        .identity-form input {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 15px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-
-        .section-header {
-            border-bottom: 2px solid var(--primary);
-            padding-bottom: 8px;
-            margin-bottom: 15px;
-            color: var(--primary);
-        }
-
-        .question-card {
-            margin-bottom: 25px;
-        }
-
-        .question-title {
-            font-weight: 600;
-            margin-bottom: 12px;
-            font-size: 1.05rem;
-        }
-
-        .options-list {
-            list-style: none;
-        }
-
-        .option-item {
-            margin-bottom: 10px;
-        }
-
-        .option-item label {
+        /* Header & Timer */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
             display: flex;
+            justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .timer-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Form Login Siswa */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
             padding: 10px 14px;
             border: 1px solid var(--border);
             border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .option-item label:hover {
-            background-color: #eff6ff;
-            border-color: var(--primary);
-        }
-
-        .option-item input[type="radio"] {
-            margin-right: 12px;
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
-        }
-
-        textarea.essay-input {
-            width: 100%;
-            height: 100px;
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            resize: vertical;
             font-size: 1rem;
         }
 
         .btn {
+            display: inline-block;
             background: var(--primary);
             color: white;
             border: none;
             padding: 12px 24px;
-            font-size: 1rem;
-            font-weight: bold;
             border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
             cursor: pointer;
-            width: 100%;
             transition: background 0.2s;
+            text-align: center;
         }
 
         .btn:hover {
-            background: var(--primary-hover);
+            background: var(--primary-dark);
         }
 
-        .result-box {
-            display: none;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            padding: 20px;
-            border-radius: 12px;
-            margin-top: 20px;
+        .btn-success {
+            background: var(--success);
         }
 
-        .score-display {
-            font-size: 2rem;
-            font-weight: bold;
-            color: var(--success);
-            text-align: center;
-            margin: 10px 0;
+        .btn-success:hover {
+            background: #15803d;
         }
 
-        .key-explanation {
-            background: #fff;
-            padding: 15px;
-            border-radius: 8px;
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+
+        /* Navigasi Nomor Soal */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 8px;
             margin-top: 15px;
-            border-left: 4px solid var(--primary);
         }
 
-        .badge-correct {
-            color: var(--success);
-            font-weight: bold;
+        .nav-btn {
+            padding: 8px 0;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
         }
 
-        .badge-wrong {
-            color: var(--danger);
-            font-weight: bold;
+        .nav-btn.active {
+            border-color: var(--primary);
+            background: #dbeafe;
+            color: var(--primary-dark);
         }
+
+        .nav-btn.answered {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Konten Soal */
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            background: #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            white-space: pre-line;
+        }
+
+        /* Placeholder Gambar / Tabel dalam Soal */
+        .media-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .media-box img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 6px;
+        }
+
+        .media-caption {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        table.soal-table {
+            width: 100%;
+            max-width: 400px;
+            margin: 10px auto;
+            border-collapse: collapse;
+        }
+
+        table.soal-table th, table.soal-table td {
+            border: 1px solid var(--border);
+            padding: 8px;
+            text-align: left;
+        }
+
+        table.soal-table th {
+            background: #e2e8f0;
+        }
+
+        /* Pilihan Ganda */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+            font-weight: 600;
+        }
+
+        .option-prefix {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-item.selected .option-prefix {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Uraian */
+        textarea.essay-input {
+            width: 100%;
+            min-height: 130px;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        textarea.essay-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+
+        /* Halaman Hasil */
+        .score-banner {
+            text-align: center;
+            padding: 25px;
+            background: #eff6ff;
+            border-radius: 10px;
+            border: 2px solid #bfdbfe;
+            margin-bottom: 20px;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .review-item {
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+        }
+
+        .review-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .status-correct { background: #dcfce7; color: var(--success); }
+        .status-wrong { background: #fee2e2; color: var(--danger); }
+        .status-essay { background: #fef3c7; color: var(--warning); }
+
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>ASESMEN SUMATIF AKHIR SEMESTER (ASAS)</h1>
-        <p>IPAS / Matematika - Kelas V (Lima) / C</p>
-        <div class="timer-box" id="timer">Waktu: 90:00</div>
-    </header>
+<div class="container">
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            <h1>ASESMEN SUMATIF AKHIR SEMESTER (ASAS)</h1>
+            <p>Mata Pelajaran: IPAS • Kelas: V (Lima) / C • Tahun Pelajaran 2026/2027</p>
+        </div>
+        <div id="timerDisplay" class="timer-box hidden">90:00</div>
+    </div>
 
-    <div class="container">
-        <!-- Identitas Peserta -->
-        <div class="card identity-form" id="identitySection">
-            <h2 class="section-header">Data Peserta Ujian</h2>
-            <label for="studentName">Nama Lengkap:</label>
-            <input type="text" id="studentName" placeholder="Masukkan nama siswa..." required>
-            
-            <label for="studentAbsen">No. Absen:</label>
-            <input type="text" id="studentAbsen" placeholder="Masukkan nomor absen..." required>
+    <!-- HALAMAN 1: IDENTITAS PESERTA -->
+    <div id="loginSection" class="card">
+        <h2 style="margin-bottom: 15px;">Data Peserta Ujian</h2>
+        <p style="margin-bottom: 20px; color: #64748b;">Silakan isi identitas diri Anda sebelum memulai pengerjaan soal (Waktu: 90 Menit).</p>
+        
+        <div class="form-group">
+            <label for="studentName">Nama Lengkap</label>
+            <input type="text" id="studentName" placeholder="Masukkan nama lengkap siswa..." required>
+        </div>
+        <div class="form-group">
+            <label for="studentNumber">Nomor Absen</label>
+            <input type="number" id="studentNumber" placeholder="Contoh: 12" required>
+        </div>
+        <div class="form-group">
+            <label for="studentClass">Kelas</label>
+            <input type="text" id="studentClass" value="V (Lima) / C" readonly style="background: #f1f5f9;">
         </div>
 
-        <!-- Form Soal Ujian -->
-        <form id="examForm">
-            <!-- Bagian A: Pilihan Ganda -->
-            <div class="card">
-                <h2 class="section-header">A. SOAL PILIHAN GANDA</h2>
-                <div id="pgContainer"></div>
+        <button class="btn" onclick="startExam()" style="width: 100%; margin-top: 10px;">Mulai Mengerjakan Soal</button>
+    </div>
+
+    <!-- HALAMAN 2: AREA UJIAN -->
+    <div id="examSection" class="hidden">
+        <!-- Info Siswa Singkat -->
+        <div class="card" style="padding: 15px 25px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div><strong>Peserta:</strong> <span id="displayNama">-</span> (No. Absen: <span id="displayAbsen">-</span>)</div>
+            <div><strong>Terjawab:</strong> <span id="answeredCount">0</span> / <span id="totalCount">24</span> Soal</div>
+        </div>
+
+        <!-- Kotak Soal Aktif -->
+        <div class="card">
+            <div class="question-meta">
+                <span id="questionNumberTitle" style="font-weight: bold; font-size: 1.1rem;">Soal No. 1</span>
+                <span id="questionTypeBadge" class="badge">Pilihan Ganda</span>
             </div>
 
-            <!-- Bagian B: Uraian -->
-            <div class="card">
-                <h2 class="section-header">B. SOAL URAIAN</h2>
-                <div id="essayContainer"></div>
+            <div id="questionContent" class="question-text"></div>
+            <div id="questionMedia"></div>
+            <div id="answerArea"></div>
+
+            <div class="controls">
+                <button id="prevBtn" class="btn btn-outline" onclick="changeQuestion(-1)">&larr; Sebelumnya</button>
+                <button id="nextBtn" class="btn" onclick="changeQuestion(1)">Selanjutnya &rarr;</button>
+                <button id="submitBtn" class="btn btn-success hidden" onclick="confirmSubmit()">Selesai & Kumpulkan</button>
             </div>
+        </div>
 
-            <button type="button" class="btn" onclick="submitExam()">Kirim & Selesaikan Ujian</button>
-        </form>
-
-        <!-- Tempat Hasil & Kunci Jawaban -->
-        <div class="result-box" id="resultBox">
-            <h2 style="text-align: center; color: #166534;">Ujian Selesai!</h2>
-            <p style="text-align: center;" id="studentResultInfo"></p>
-            <div class="score-display" id="scoreDisplay">0 / 100</div>
-            
-            <h3 style="margin-top: 20px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Pembahasan & Kunci Jawaban</h3>
-            <div id="explanationContainer"></div>
+        <!-- Navigasi Nomor -->
+        <div class="card">
+            <div style="font-weight: 600; margin-bottom: 5px;">Navigasi Nomor Soal:</div>
+            <div style="font-size: 0.85rem; color: #64748b;">Klik nomor untuk melompat ke soal tertentu.</div>
+            <div id="navGrid" class="nav-grid"></div>
         </div>
     </div>
 
-    <script>
-        // Data Soal dari Dokumen ASAS
-        const pgQuestions = [
-            {
-                id: 1,
-                question: "1. Seorang pengendara motor dapat melihat pengendara lain yang berada di belakangnya melalui spion. Hal ini membuktikan bahwa cahaya bersifat ...",
-                options: ["A. Dapat dipantulkan", "B. Menembus benda bening", "C. Merambat lurus", "D. Dapat dibiaskan"],
-                answer: 0,
-                explain: "A. Dapat dipantulkan (Cahaya dari benda di belakang memantul pada cermin spion menuju mata pengendara)."
+    <!-- HALAMAN 3: HASIL & PEMBAHASAN -->
+    <div id="resultSection" class="card hidden">
+        <div class="score-banner">
+            <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 5px;">Ujian Selesai!</div>
+            <div style="color: #475569; margin-bottom: 10px;" id="resultStudentInfo"></div>
+            <div style="font-size: 0.9rem; color: #64748b;">Skor Pilihan Ganda (Otomatis):</div>
+            <div class="score-number" id="pgScore">0</div>
+            <div id="pgStats" style="font-weight: 600; margin-top: 5px;"></div>
+            <p style="font-size: 0.85rem; color: #64748b; margin-top: 10px;">*Catatan: Nilai akhir akan ditambahkan oleh guru setelah mengoreksi 5 soal Uraian di bawah ini.</p>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+            <button class="btn" onclick="downloadResult()">Unduh Bukti Hasil (.txt)</button>
+            <button class="btn btn-outline" onclick="location.reload()">Ulangi Ujian</button>
+        </div>
+
+        <h3 style="margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 8px;">Kunci Jawaban & Pembahasan</h3>
+        <div id="reviewContainer"></div>
+    </div>
+</div>
+
+<script>
+    // DATABASE SOAL LENGKAP (19 Pilihan Ganda + 5 Uraian)
+    const questions = [
+        // --- PILIHAN GANDA ---
+        {
+            id: 1,
+            type: 'pg',
+            text: "Seorang pengendara motor dapat melihat pengendara lain yang berada di belakangnya melalui spion. Hal ini membuktikan bahwa cahaya bersifat ...",
+            media: `<div class="media-box"><img src="img_spion.jpg" alt="[Ilustrasi Kaca Spion Motor]" onerror="this.style.display='none'"><div class="media-caption">Ilustrasi: Kaca spion sepeda motor memantulkan bayangan kendaraan di belakang.</div></div>`,
+            options: { A: "Dapat dipantulkan", B: "Menembus benda bening", C: "Merambat lurus", D: "Dapat dibiaskan" },
+            correct: "A",
+            explanation: "Cahaya dari benda di belakang memantul pada permukaan cermin spion menuju mata pengendara."
+        },
+        {
+            id: 2,
+            type: 'pg',
+            text: "Berikut sifat-sifat cahaya, yaitu ...",
+            media: "",
+            options: { A: "merambat lurus", B: "dipantulkan", C: "dibiaskan", D: "semua jawaban benar" },
+            correct: "D",
+            explanation: "Cahaya memiliki sifat merambat lurus, dapat dipantulkan, dapat dibiaskan, menembus benda bening, dan dapat diuraikan."
+        },
+        {
+            id: 3,
+            type: 'pg',
+            text: "Perhatikan gambar! Fenomena di atas merupakan satu di antara sifat cahaya yaitu ....",
+            media: `<div class="media-box"><img src="img_pelangi.jpg" alt="[Ilustrasi Pelangi]" onerror="this.style.display='none'"><div class="media-caption">Gambar: Fenomena munculnya pelangi di langit setelah hujan.</div></div>`,
+            options: {
+                A: "Cahaya dapat merambat lurus",
+                B: "Cahaya dapat dibelokkan melalui udara",
+                C: "Cahaya dapat diuraikan beberapa warna sehingga terjadi pelangi",
+                D: "Cahaya dapat menembus benda bening melalui atmosfer"
             },
-            {
-                id: 2,
-                question: "2. Berikut sifat-sifat cahaya, yaitu ...",
-                options: ["A. Merambat lurus", "B. Dipantulkan", "C. Dibiaskan", "D. Semua jawaban benar"],
-                answer: 3,
-                explain: "D. Semua jawaban benar."
+            correct: "C",
+            explanation: "Pelangi terjadi karena peristiwa dispersi (penguraian) cahaya matahari oleh titik-titik air hujan."
+        },
+        {
+            id: 4,
+            type: 'pg',
+            text: "Saat pagi hari, Dika melihat ada cahaya yang masuk ke kamarnya melalui kaca jendela. Peristiwa tersebut membuktikan sifat cahaya yang dapat ....",
+            media: "",
+            options: { A: "dipantulkan", B: "diuraikan", C: "menembus benda bening", D: "dibiaskan" },
+            correct: "C",
+            explanation: "Kaca jendela merupakan benda bening sehingga cahaya matahari dapat melewatinya."
+        },
+        {
+            id: 5,
+            type: 'pg',
+            text: "Perhatikan tabel berikut! Benda-benda di atas yang dapat ditembus oleh cahaya yaitu . . . .",
+            media: `<div class="media-box">
+                <table class="soal-table">
+                    <tr><th>No</th><th>Nama Benda</th></tr>
+                    <tr><td>1</td><td>Batu</td></tr>
+                    <tr><td>2</td><td>Air</td></tr>
+                    <tr><td>3</td><td>Plastik transparan</td></tr>
+                    <tr><td>4</td><td>Kertas karton</td></tr>
+                    <tr><td>5</td><td>Gelas bening</td></tr>
+                </table>
+            </div>`,
+            options: { A: "1, 2, dan 5", B: "1, 2, dan 3", C: "2, 3, dan 5", D: "2, 4, dan 5" },
+            correct: "C",
+            explanation: "Air (2), plastik transparan (3), dan gelas bening (5) adalah benda bening yang dapat ditembus cahaya."
+        },
+        {
+            id: 6,
+            type: 'pg',
+            text: "Bagian mata yang bertanda X pada gambar adalah ...",
+            media: `<div class="media-box"><img src="img_mata_x.jpg" alt="[Gambar Mata Tanda X]" onerror="this.style.display='none'"><div class="media-caption">Gambar: Tanda panah X menunjuk pada bagian putih bola mata.</div></div>`,
+            options: { A: "Lensa", B: "Bulu mata", C: "Sklera", D: "Pupil" },
+            correct: "C",
+            explanation: "Sklera adalah selaput berwarna putih yang melindungi bagian dalam bola mata."
+        },
+        {
+            id: 7,
+            type: 'pg',
+            text: "Manakah vitamin yang dibutuhkan oleh mata kita agar sehat...",
+            media: "",
+            options: { A: "Vitamin A", B: "Vitamin B", C: "Vitamin C", D: "Vitamin D" },
+            correct: "A",
+            explanation: "Vitamin A sangat penting untuk menjaga kesehatan kornea dan fungsi penglihatan mata."
+        },
+        {
+            id: 8,
+            type: 'pg',
+            text: "Perhatikan gambar berikut! Pasangan antara bagian yang ditunjuk dan fungsinya adalah ...",
+            media: `<div class="media-box"><img src="img_telinga.jpg" alt="[Gambar Anatomi Telinga]" onerror="this.style.display='none'"><div class="media-caption">Keterangan Gambar: I = Daun telinga, II = Saluran telinga, III = Gendang telinga, IV = Koklea (rumah siput).</div></div>`,
+            options: {
+                A: "Nomor I, berfungsi menangkap suara agar masuk ke lubang telinga",
+                B: "Nomor II, berfungsi mengatur tekanan udara yang masuk",
+                C: "Nomor III, berfungsi menangkap suara dari lubang telinga",
+                D: "Nomor IV, berfungsi menyalurkan suara ke selaput gendang telinga"
             },
-            {
-                id: 3,
-                question: "3. Perhatikan fenomena pelangi. Fenomena tersebut merupakan satu di antara sifat cahaya yaitu ....",
-                options: ["A. Cahaya dapat merambat lurus", "B. Cahaya dapat dibelokkan melalui udara", "C. Cahaya dapat diuraikan beberapa warna sehingga terjadi pelangi", "D. Cahaya dapat menembus benda bening melalui atmosfer"],
-                answer: 2,
-                explain: "C. Cahaya dapat diuraikan beberapa warna sehingga terjadi pelangi (Dispersi cahaya)."
+            correct: "A",
+            explanation: "Nomor I adalah daun telinga yang berfungsi mengumpulkan dan menangkap gelombang suara."
+        },
+        {
+            id: 9,
+            type: 'pg',
+            text: "Komponen abiotik dalam ekosistem terdiri dari ...",
+            media: "",
+            options: { A: "Tanaman dan hewan", B: "Air, tanah, cahaya matahari", C: "Jamur dan bakteri", D: "Elang dan ular" },
+            correct: "B",
+            explanation: "Komponen abiotik adalah komponen benda tak hidup dalam ekosistem seperti air, tanah, udara, dan cahaya matahari."
+        },
+        {
+            id: 10,
+            type: 'pg',
+            text: "Jika terlalu banyak herbivora, maka ...",
+            media: "",
+            options: {
+                A: "Produksi rumput akan meningkat",
+                B: "Pertumbuhan rumput berkurang dan keseimbangan terganggu",
+                C: "Predator jumlahnya menurun",
+                D: "Proses dekomposisi berhenti"
             },
-            {
-                id: 4,
-                question: "4. Saat pagi hari, Dika melihat ada cahaya yang masuk ke kamarnya melalui kaca jendela. Peristiwa tersebut membuktikan sifat cahaya yang dapat ....",
-                options: ["A. Dipantulkan", "B. Diuraikan", "C. Menembus benda bening", "D. Dibiaskan"],
-                answer: 2,
-                explain: "C. Menembus benda bening."
+            correct: "B",
+            explanation: "Populasi herbivora (pemakan tumbuhan) yang membludak akan menghabiskan tumbuhan/rumput sehingga ekosistem tidak seimbang."
+        },
+        {
+            id: 11,
+            type: 'pg',
+            text: "Manfaat jaring-jaring makanan dalam menjaga keseimbangan ekosistem adalah ...",
+            media: "",
+            options: {
+                A: "Menghilangkan predator",
+                B: "Mengendalikan populasi secara alami",
+                C: "Membuat rumput tumbuh lebih cepat",
+                D: "Mengurangi jumlah dekomposer"
             },
-            {
-                id: 5,
-                question: "5. Perhatikan benda: (1) Batu, (2) Air, (3) Plastik transparan, (4) Kertas karton, (5) Gelas bening. Benda yang dapat ditembus cahaya adalah ...",
-                options: ["A. 1, 2, dan 5", "B. 1, 2, dan 3", "C. 2, 3, dan 5", "D. 2, 4, dan 5"],
-                answer: 2,
-                explain: "C. 2, 3, dan 5 (Air, plastik transparan, dan gelas bening adalah benda bening)."
+            correct: "B",
+            explanation: "Interaksi makan dan dimakan dalam jaring-jaring makanan mengontrol jumlah populasi setiap makhluk hidup secara alami."
+        },
+        {
+            id: 12,
+            type: 'pg',
+            text: "Salah satu cara manusia menjaga keseimbangan ekosistem adalah ...",
+            media: "",
+            options: {
+                A: "Memburu predator hingga habis",
+                B: "Membuang sampah sembarangan",
+                C: "Menanam kembali tanaman yang ditebang",
+                D: "Mengejar herbivora hingga punah"
             },
-            {
-                id: 6,
-                question: "6. Bagian mata yang bertanda X (bagian putih mata) adalah ...",
-                options: ["A. Lensa", "B. Bulu mata", "C. Sklera", "D. Pupil"],
-                answer: 2,
-                explain: "C. Sklera (Tanda panah X menunjuk ke bagian putih mata)."
+            correct: "C",
+            explanation: "Reboisasi atau menanam kembali pohon yang ditebang menjaga kelestarian habitat dan produsen dalam ekosistem."
+        },
+        {
+            id: 13,
+            type: 'pg',
+            text: "Perhatikan benda-benda berikut!\n1. Peniti\n2. Kerikil\n3. Paku payung\n4. Biji-bijian\n\nManakah benda yang dapat ditarik magnet …",
+            media: "",
+            options: { A: "1, 2 dan 3", B: "1 dan 3", C: "2 dan 4", D: "Semua bisa" },
+            correct: "B",
+            explanation: "Peniti (1) dan paku payung (3) terbuat dari logam besi/baja (benda feromagnetik) yang dapat ditarik magnet."
+        },
+        {
+            id: 14,
+            type: 'pg',
+            text: "Perhatikan gambar! Magnet memiliki 2 kutub yaitu …",
+            media: `<div class="media-box"><img src="img_magnet.jpg" alt="[Gambar Magnet Batang]" onerror="this.style.display='none'"><div class="media-caption">Gambar: Magnet batang dengan serbuk besi di kedua ujung kutubnya.</div></div>`,
+            options: { A: "Utara – Barat", B: "Utara – Selatan", C: "Timur – Barat", D: "Tenggara – Barat Daya" },
+            correct: "B",
+            explanation: "Setiap magnet selalu memiliki dua kutub, yaitu Kutub Utara (North) dan Kutub Selatan (South)."
+        },
+        {
+            id: 15,
+            type: 'pg',
+            text: "Energi listrik merupakan energi yang berasal dari pergerakan benda yang sangat kecil yang disebut …",
+            media: "",
+            options: { A: "Elektron", B: "Proton", C: "Neutron", D: "Positron" },
+            correct: "A",
+            explanation: "Arus listrik timbul akibat adanya aliran atau pergerakan muatan listrik negatif (elektron)."
+        },
+        {
+            id: 16,
+            type: 'pg',
+            text: "Perhatikan gambar berikut. Penyebab bencana tersebut adalah . . .",
+            media: `<div class="media-box"><img src="img_tsunami.jpg" alt="[Gambar Bencana Tsunami]" onerror="this.style.display='none'"><div class="media-caption">Gambar: Gelombang air laut besar menerjang wilayah pesisir pantai.</div></div>`,
+            options: {
+                A: "pembangunan gedung pencakar langit",
+                B: "gempa bumi yang menyebabkan tsunami",
+                C: "tanah longsor di bukit",
+                D: "kebakaran hutan"
             },
-            {
-                id: 7,
-                question: "7. Manakah vitamin yang dibutuhkan oleh mata kita agar sehat...",
-                options: ["A. Vitamin A", "B. Vitamin B", "C. Vitamin C", "D. Vitamin D"],
-                answer: 0,
-                explain: "A. Vitamin A."
-            },
-            {
-                id: 8,
-                question: "8. Pasangan antara bagian telinga dan fungsinya yang tepat adalah ...",
-                options: [
-                    "A. Nomor I, berfungsi menangkap suara agar masuk ke lubang telinga",
-                    "B. Nomor II, berfungsi mengatur tekanan udara yang masuk",
-                    "C. Nomor III, berfungsi menangkap suara dari lubang telinga",
-                    "D. Nomor IV, berfungsi menyalurkan suara ke selaput gendang telinga"
-                ],
-                answer: 0,
-                explain: "A. Nomor I, berfungsi menangkap suara agar masuk ke lubang telinga (Nomor I adalah daun telinga)."
-            },
-            {
-                id: 9,
-                question: "9. Komponen abiotik dalam ekosistem terdiri dari ...",
-                options: ["A. Tanaman dan hewan", "B. Air, tanah, cahaya matahari", "C. Jamur dan bakteri", "D. Elang dan ular"],
-                answer: 1,
-                explain: "B. Air, tanah, cahaya matahari (Komponen abiotik adalah benda tak hidup)."
-            },
-            {
-                id: 10,
-                question: "10. Jika terlalu banyak herbivora, maka ...",
-                options: ["A. Produksi rumput akan meningkat", "B. Pertumbuhan rumput berkurang dan keseimbangan terganggu", "C. Predator jumlahnya menurun", "D. Proses dekomposisi berhenti"],
-                answer: 1,
-                explain: "B. Pertumbuhan rumput berkurang dan keseimbangan terganggu."
-            },
-            {
-                id: 11,
-                question: "11. Manfaat jaring-jaring makanan dalam menjaga keseimbangan ekosistem adalah ...",
-                options: ["A. Menghilangkan predator", "B. Mengendalikan populasi secara alami", "C. Membuat rumput tumbuh lebih cepat", "D. Mengurangi jumlah dekomposer"],
-                answer: 1,
-                explain: "B. Mengendalikan populasi secara alami."
-            },
-            {
-                id: 12,
-                question: "12. Salah satu cara manusia menjaga keseimbangan ekosistem adalah ...",
-                options: ["A. Memburu predator hingga habis", "B. Membuang sampah sembarangan", "C. Menanam kembali tanaman yang ditebang", "D. Mengejar herbivora hingga punah"],
-                answer: 2,
-                explain: "C. Menanam kembali tanaman yang ditebang (Reboisasi)."
-            },
-            {
-                id: 13,
-                question: "13. Perhatikan benda: (1) Peniti, (2) Kerikil, (3) Paku payung, (4) Biji-bijian. Benda yang dapat ditarik magnet adalah ...",
-                options: ["A. 1, 2 dan 3", "B. 1 dan 3", "C. 2 dan 4", "D. Semua bisa"],
-                answer: 1,
-                explain: "B. 1 dan 3 (Peniti dan paku payung terbuat dari logam magnetis)."
-            },
-            {
-                id: 14,
-                question: "14. Magnet memiliki 2 kutub yaitu ...",
-                options: ["A. Utara – Barat", "B. Utara – Selatan", "C. Timur – Barat", "D. Tenggara – Barat Daya"],
-                answer: 1,
-                explain: "B. Utara – Selatan."
-            },
-            {
-                id: 15,
-                question: "15. Energi listrik merupakan energi yang berasal dari pergerakan benda yang sangat kecil yang disebut ...",
-                options: ["A. Elektron", "B. Proton", "C. Neutron", "D. Positron"],
-                answer: 0,
-                explain: "A. Elektron."
-            },
-            {
-                id: 16,
-                question: "16. Bencana gelombang air laut besar yang menerjang daratan disebabkan oleh ...",
-                options: ["A. Pembangunan gedung pencakar langit", "B. Gempa bumi yang menyebabkan tsunami", "C. Tanah longsor di bukit", "D. Kebakaran hutan"],
-                answer: 1,
-                explain: "B. Gempa bumi yang menyebabkan tsunami."
-            },
-            {
-                id: 17,
-                question: "17. Ketinggian dataran tinggi paling rendah dari permukaan laut secara umum adalah ...",
-                options: ["A. 200 meter", "B. 500 meter", "C. 700 meter", "D. 1.000 meter"],
-                answer: 1,
-                explain: "B. 500 meter."
-            },
-            {
-                id: 18,
-                question: "18. Pada struktur bumi (p: Kerak, q: Mantel, r: Inti Dalam, s: Inti Luar), lapisan kerak bumi ditunjukkan oleh huruf ...",
-                options: ["A. p", "B. q", "C. r", "D. s"],
-                answer: 0,
-                explain: "A. p (p = kerak bumi, q = mantel bumi, r = inti dalam, s = inti luar)."
-            },
-            {
-                id: 19,
-                question: "19. Di bawah ini adalah aktivitas manusia yang dapat merusak permukaan bumi, KECUALI ...",
-                options: ["A. Penambangan pasir", "B. Reboisasi", "C. Penebangan hutan", "D. Penggalian batu bara"],
-                answer: 1,
-                explain: "B. Reboisasi (Reboisasi justru melestarikan alam/menghijaukan kembali hutan)."
+            correct: "B",
+            explanation: "Gambar menunjukkan gelombang besar air laut menerjang daratan (tsunami) yang dipicu oleh gempa bumi di dasar laut."
+        },
+        {
+            id: 17,
+            type: 'pg',
+            text: "Salah satu kenampakan bumi adalah dataran tinggi. Ketinggian dari dataran tinggi paling rendah adalah . . . .",
+            media: "",
+            options: { A: "200 meter", B: "500 meter", C: "700 meter", D: "1.000 meter" },
+            correct: "B",
+            explanation: "Dataran tinggi adalah wilayah dataran yang terletak pada ketinggian di atas 500 meter di atas permukaan laut."
+        },
+        {
+            id: 18,
+            type: 'pg',
+            text: "Perhatikan gambar struktur bumi berikut. Lapisan kerak bumi ditunjukkan oleh huruf . . . .",
+            media: `<div class="media-box"><img src="img_struktur_bumi.jpg" alt="[Gambar Struktur Bumi]" onerror="this.style.display='none'"><div class="media-caption">Keterangan Gambar: p = lapisan terluar, q = lapisan tengah, r = pusat terdalam, s = lapisan dalam.</div></div>`,
+            options: { A: "p", B: "q", C: "r", D: "s" },
+            correct: "A",
+            explanation: "Huruf p menunjuk lapisan terluar bumi yaitu kerak bumi (p = kerak bumi, q = selubung/mantel, r = inti dalam, s = inti luar)."
+        },
+        {
+            id: 19,
+            type: 'pg',
+            text: "Dibawah adalah aktivitas manusia yang dapat merusak permukaan bumi, kecuali . . . .",
+            media: "",
+            options: { A: "Penambangan pasir", B: "Reboisasi", C: "Penebangan hutan", D: "Penggalian batu bara" },
+            correct: "B",
+            explanation: "Reboisasi adalah penanaman kembali hutan yang gundul, sehingga justru melestarikan lingkungan."
+        },
+
+        // --- SOAL URAIAN ---
+        {
+            id: 20,
+            type: 'essay',
+            text: "1. Bumi yang kita tinggali selama ini telah mengalami perubahan salah satunya karena bencana alam dan yang disebabkan oleh manusia. Tuliskan tiga kegiatan manusia yang dapat merusak bumi!",
+            media: "",
+            sampleAnswer: "1) Penebangan hutan secara liar (deforestasi).\n2) Membuang sampah dan limbah sembarangan.\n3) Penambangan liar atau eksploitasi sumber daya alam secara berlebihan tanpa reklamasi."
+        },
+        {
+            id: 21,
+            type: 'essay',
+            text: "2. Perhatikan gambar bagian mata luar berikut. Sebutkan nama-nama bagian mata yang ditunjuk huruf A, B, C, D, E, dan F!",
+            media: `<div class="media-box"><img src="img_mata_luar.jpg" alt="[Gambar Bagian Mata Luar]" onerror="this.style.display='none'"><div class="media-caption">Petunjuk Gambar: A = lipatan kulit atas/bawah mata, B = bagian putih mata, C = bagian berwarna mata, D = titik hitam di tengah, E = rambut di tepi kelopak, F = rambut di atas mata.</div></div>`,
+            sampleAnswer: "A = Kelopak mata\nB = Sklera (selaput putih mata)\nC = Iris (selaput pelangi)\nD = Pupil (anak mata)\nE = Bulu mata\nF = Alis mata"
+        },
+        {
+            id: 22,
+            type: 'essay',
+            text: "3. Dalam kehidupan sehari-hari kita telah sangat terbantu dengan adanya teknologi.\na. Siapakah penemu teknologi pertama kali?\nb. Apa yang akan terjadi jika tidak ada teknologi dalam kehidupan sehari-hari?\nc. Sebutkan contoh pemanfaatan teknologi dalam kehidupan sehari-hari!",
+            media: "",
+            sampleAnswer: "a. Manusia purba pada zaman prasejarah (zaman batu) berupa alat-alat sederhana dari batu dan tulang.\nb. Pekerjaan manusia akan terasa jauh lebih berat, lambat, komunikasi terhambat, dan akses informasi minim.\nc. Ponsel pintar (smartphone) untuk komunikasi, komputer/laptop untuk belajar, mesin cuci, dan kendaraan bermotor."
+        },
+        {
+            id: 23,
+            type: 'essay',
+            text: "4. Dalam perkembangan teknologi magnet digunakan di banyak alatnya:\na. Sebutkan 3 alat elektronik yang memanfaatkan magnet!\nb. Sebutkan jenis-jenis magnet yang kalian ketahui!\nc. Bagaimanakah bila bagian magnet kutub U bertemu dengan kutub U?",
+            media: "",
+            sampleAnswer: "a. Pengeras suara (speaker), pintu kulkas, kipas angin, blender, atau televisi.\nb. Magnet batang, magnet silinder (tabung), magnet jarum, magnet ladam (tapal kuda), dan magnet lingkaran (cincin).\nc. Kedua magnet akan tolak-menolak karena memiliki kutub yang senama."
+        },
+        {
+            id: 24,
+            type: 'essay',
+            text: "5. Buatlah gambaran ekosistem Biotik sederhana!",
+            media: "",
+            sampleAnswer: "Contoh ekosistem biotik di sawah:\n- Produsen: Tanaman padi dan rumput\n- Konsumen I (Herbivora): Belalang, tikus, ulat\n- Konsumen II (Karnivora): Katak, burung pemakan serangga\n- Konsumen III (Puncak): Ular, burung elang\n- Pengurai (Dekomposer): Jamur dan bakteri tanah\n(Rantai makanan: Padi -> Tikus -> Ular -> Elang -> Pengurai)"
+        }
+    ];
+
+    // STATE APLIKASI
+    let currentIndex = 0;
+    let userAnswers = {};
+    let studentInfo = { name: "", number: "", className: "" };
+    let timeRemaining = 90 * 60; // 90 menit dalam detik
+    let timerInterval = null;
+
+    // MULAI UJIAN
+    function startExam() {
+        const nameInput = document.getElementById('studentName').value.trim();
+        const numberInput = document.getElementById('studentNumber').value.trim();
+        const classInput = document.getElementById('studentClass').value.trim();
+
+        if (!nameInput || !numberInput) {
+            alert("Harap isi Nama Lengkap dan Nomor Absen terlebih dahulu!");
+            return;
+        }
+
+        studentInfo = { name: nameInput, number: numberInput, className: classInput };
+        document.getElementById('displayNama').textContent = studentInfo.name;
+        document.getElementById('displayAbsen').textContent = studentInfo.number;
+        document.getElementById('totalCount').textContent = questions.length;
+
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('examSection').classList.remove('hidden');
+        document.getElementById('timerDisplay').classList.remove('hidden');
+
+        renderNavGrid();
+        renderQuestion(0);
+        startTimer();
+    }
+
+    // TIMER MUNDUR
+    function startTimer() {
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerUI();
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert("Waktu ujian telah habis! Jawaban Anda akan dikumpulkan otomatis.");
+                finishExam();
             }
-        ];
+        }, 1000);
+    }
 
-        const essayQuestions = [
-            {
-                id: 1,
-                question: "1. Tuliskan tiga kegiatan manusia yang dapat merusak bumi!",
-                key: "Penebangan hutan secara liar (deforestasi), Membuang sampah dan limbah sembarangan, Penambangan liar / eksploitasi SDA secara berlebihan."
-            },
-            {
-                id: 2,
-                question: "2. Sebutkan nama-nama bagian mata luar (A sampai F)!",
-                key: "A = Kelopak mata, B = Sklera, C = Iris, D = Pupil, E = Bulu mata, F = Alis mata."
-            },
-            {
-                id: 3,
-                question: "3. (a) Siapakah penemu teknologi pertama kali? (b) Apa yang terjadi jika tidak ada teknologi? (c) Sebutkan contoh pemanfaatan teknologi!",
-                key: "(a) Manusia purba zaman prasejarah. (b) Pekerjaan manusia terasa sangat berat, lambat, dan komunikasi terhambat. (c) Smartphone untuk komunikasi, laptop untuk belajar, mesin cuci."
-            },
-            {
-                id: 4,
-                question: "4. (a) Sebutkan 3 alat elektronik yang memanfaatkan magnet! (b) Sebutkan jenis magnet berdasarkan bentuknya! (c) Apa yang terjadi jika kutub U bertemu U?",
-                key: "(a) Speaker, Kulkas, Kipas Angin. (b) Magnet Batang, Silinder, Jarum, Ladam, Cincin. (c) Akan tolak-menolak."
-            },
-            {
-                id: 5,
-                question: "5. Buatlah gambaran rantai makanan / ekosistem Biotik sederhana!",
-                key: "Padi (Produsen) -> Tikus (Konsumen I) -> Ular (Konsumen II) -> Elang (Konsumen III) -> Pengurai (Jamur/Bakteri)."
+    function updateTimerUI() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        const timerEl = document.getElementById('timerDisplay');
+        timerEl.textContent = formatted;
+        if (timeRemaining < 300) {
+            timerEl.style.background = "#dc2626";
+        }
+    }
+
+    // RENDER NAVIGASI NOMOR
+    function renderNavGrid() {
+        const grid = document.getElementById('navGrid');
+        grid.innerHTML = "";
+        questions.forEach((q, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'nav-btn';
+            btn.textContent = idx + 1;
+            btn.id = `nav-btn-${idx}`;
+            btn.onclick = () => renderQuestion(idx);
+            grid.appendChild(btn);
+        });
+    }
+
+    function updateNavStatus() {
+        let answered = 0;
+        questions.forEach((q, idx) => {
+            const btn = document.getElementById(`nav-btn-${idx}`);
+            btn.classList.remove('active', 'answered');
+            if (idx === currentIndex) btn.classList.add('active');
+            
+            const ans = userAnswers[q.id];
+            if (ans && ans.trim() !== "") {
+                btn.classList.add('answered');
+                answered++;
             }
-        ];
+        });
+        document.getElementById('answeredCount').textContent = answered;
+    }
 
-        // Load Soal ke DOM
-        function renderQuestions() {
-            const pgContainer = document.getElementById('pgContainer');
-            pgQuestions.forEach((q, index) => {
-                let optionsHtml = '';
-                q.options.forEach((opt, optIdx) => {
-                    optionsHtml += `
-                        <li class="option-item">
-                            <label>
-                                <input type="radio" name="pg_${index}" value="${optIdx}">
-                                ${opt}
-                            </label>
-                        </li>
-                    `;
-                });
+    // RENDER SOAL AKTIF
+    function renderQuestion(index) {
+        currentIndex = index;
+        const q = questions[index];
 
-                pgContainer.innerHTML += `
-                    <div class="question-card">
-                        <div class="question-title">${q.question}</div>
-                        <ul class="options-list">${optionsHtml}</ul>
+        document.getElementById('questionNumberTitle').textContent = `Soal No. ${index + 1} dari ${questions.length}`;
+        document.getElementById('questionTypeBadge').textContent = q.type === 'pg' ? 'Pilihan Ganda' : 'Soal Uraian';
+        document.getElementById('questionContent').textContent = q.text;
+        document.getElementById('questionMedia').innerHTML = q.media || "";
+
+        const answerArea = document.getElementById('answerArea');
+        answerArea.innerHTML = "";
+
+        if (q.type === 'pg') {
+            const list = document.createElement('div');
+            list.className = 'options-list';
+
+            for (const [key, value] of Object.entries(q.options)) {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                if (userAnswers[q.id] === key) item.classList.add('selected');
+
+                item.innerHTML = `<div class="option-prefix">${key}</div><div>${value}</div>`;
+                item.onclick = () => {
+                    userAnswers[q.id] = key;
+                    renderQuestion(currentIndex);
+                };
+                list.appendChild(item);
+            }
+            answerArea.appendChild(list);
+        } else {
+            const textarea = document.createElement('textarea');
+            textarea.className = 'essay-input';
+            textarea.placeholder = "Ketik jawaban uraian Anda di sini...";
+            textarea.value = userAnswers[q.id] || "";
+            textarea.oninput = (e) => {
+                userAnswers[q.id] = e.target.value;
+                updateNavStatus();
+            };
+            answerArea.appendChild(textarea);
+        }
+
+        // Atur tombol navigasi bawah
+        document.getElementById('prevBtn').disabled = (index === 0);
+        if (index === questions.length - 1) {
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('submitBtn').classList.remove('hidden');
+        } else {
+            document.getElementById('nextBtn').classList.remove('hidden');
+            document.getElementById('submitBtn').classList.add('hidden');
+        }
+
+        updateNavStatus();
+    }
+
+    function changeQuestion(step) {
+        const nextIdx = currentIndex + step;
+        if (nextIdx >= 0 && nextIdx < questions.length) {
+            renderQuestion(nextIdx);
+        }
+    }
+
+    // KONFIRMASI & PENILAIAN
+    function confirmSubmit() {
+        const unanswered = questions.filter(q => !userAnswers[q.id] || userAnswers[q.id].trim() === "").length;
+        let msg = "Apakah Anda yakin ingin mengumpulkan jawaban sekarang?";
+        if (unanswered > 0) {
+            msg = `Masih ada ${unanswered} soal yang belum dijawab. Tetap kumpulkan sekarang?`;
+        }
+        if (confirm(msg)) {
+            finishExam();
+        }
+    }
+
+    function finishExam() {
+        clearInterval(timerInterval);
+        document.getElementById('examSection').classList.add('hidden');
+        document.getElementById('timerDisplay').classList.add('hidden');
+        document.getElementById('resultSection').classList.remove('hidden');
+
+        // Hitung Skor Pilihan Ganda
+        const pgQuestions = questions.filter(q => q.type === 'pg');
+        let correctCount = 0;
+
+        pgQuestions.forEach(q => {
+            if (userAnswers[q.id] === q.correct) {
+                correctCount++;
+            }
+        });
+
+        const score = Math.round((correctCount / pgQuestions.length) * 100);
+        document.getElementById('resultStudentInfo').textContent = `${studentInfo.name} • Absen: ${studentInfo.number} • Kelas: ${studentInfo.className}`;
+        document.getElementById('pgScore').textContent = score;
+        document.getElementById('pgStats').textContent = `Benar ${correctCount} dari ${pgQuestions.length} soal Pilihan Ganda`;
+
+        // Render Pembahasan Lengkap
+        const reviewContainer = document.getElementById('reviewContainer');
+        reviewContainer.innerHTML = "";
+
+        questions.forEach((q, idx) => {
+            const div = document.createElement('div');
+            div.className = 'review-item';
+            const userAns = userAnswers[q.id] || "(Tidak dijawab)";
+
+            if (q.type === 'pg') {
+                const isCorrect = userAns === q.correct;
+                const userAnsText = q.options[userAns] ? `${userAns}. ${q.options[userAns]}` : userAns;
+                const correctAnsText = `${q.correct}. ${q.options[q.correct]}`;
+
+                div.innerHTML = `
+                    <span class="review-status ${isCorrect ? 'status-correct' : 'status-wrong'}">
+                        ${isCorrect ? '✓ Benar' : '✗ Salah'}
+                    </span>
+                    <div style="font-weight: 600; margin-bottom: 5px;">${idx + 1}. ${q.text}</div>
+                    <div style="font-size: 0.9rem;">Jawaban Kamu: <strong>${userAnsText}</strong></div>
+                    ${!isCorrect ? `<div style="font-size: 0.9rem; color: var(--success);">Kunci Jawaban: <strong>${correctAnsText}</strong></div>` : ''}
+                    <div style="font-size: 0.85rem; color: #475569; margin-top: 4px; background: #f8fafc; padding: 8px; border-radius: 6px;">
+                        <strong>Pembahasan:</strong> ${q.explanation}
                     </div>
                 `;
-            });
+            } else {
+                div.innerHTML = `
+                    <span class="review-status status-essay">Soal Uraian (Koreksi Guru)</span>
+                    <div style="font-weight: 600; margin-bottom: 5px; white-space: pre-line;">${q.text}</div>
+                    <div style="font-size: 0.9rem; background: #fffbeb; padding: 10px; border-radius: 6px; margin-bottom: 6px; white-space: pre-line;">
+                        <strong>Jawaban Kamu:</strong><br>${userAns}
+                    </div>
+                    <div style="font-size: 0.9rem; background: #f0fdf4; padding: 10px; border-radius: 6px; color: #166534; white-space: pre-line;">
+                        <strong>Pedoman Kunci Jawaban:</strong><br>${q.sampleAnswer}
+                    </div>
+                `;
+            }
+            reviewContainer.appendChild(div);
+        });
+    }
 
-            const essayContainer = document.getElementById('essayContainer');
-            essayQuestions.forEach((eq, index) => {
-                essayContainer.innerHTML += `
-                    <div class="question-card">
-                        <div class="question-title">${eq.question}</div>
-                        <textarea
+    // FITUR UNDUH BUKTI JAWABAN SISWA
+    function downloadResult() {
+        const pgQuestions = questions.filter(q => q.type === 'pg');
+        let correctCount = 0;
+        pgQuestions.forEach(q => { if (userAnswers[q.id] === q.correct) correctCount++; });
+        const score = Math.round((correctCount / pgQuestions.length) * 100);
+
+        let content = `HASIL UJIAN ONLINE - ASAS IPAS KELAS V\n`;
+        content += `=========================================\n`;
+        content += `Nama Lengkap : ${studentInfo.name}\n`;
+        content += `Nomor Absen  : ${studentInfo.number}\n`;
+        content += `Kelas        : ${studentInfo.className}\n`;
+        content += `Skor PG      : ${score} (Benar ${correctCount}/${pgQuestions.length})\n`;
+        content += `=========================================\n\n`;
+
+        questions.forEach((q, idx) => {
+            const ans = userAnswers[q.id] || "(Kosong)";
+            if (q.type === 'pg') {
+                content += `${idx + 1}. [PG] Jawaban: ${ans} (Kunci: ${q.correct})\n`;
+            } else {
+                content += `\n${idx + 1}. [URAIAN]\nSoal: ${q.text}\nJawaban Siswa:\n${ans}\n-----------------------------------------\n`;
+            }
+        });
+
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Hasil_ASAS_IPAS_${studentInfo.number}_${studentInfo.name.replace(/\s+/g, '_')}.txt`;
+        link.click();
+    }
+</script>
+
+</body>
+</html>
